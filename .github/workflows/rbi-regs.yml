@@ -51,4 +51,5 @@ jobs:
           --back-to "${{ inputs.back_to || '2016' }}" --docs "${{ inputs.docs || '300' }}"
       - name: Publish to the data branch
         if: always() && steps.today.outputs.done != 'true'
-        run: scripts/data_branch.sh publish mirror "rbi-regs: $(date -u +%FT%TZ)"
+        run: |
+          scripts/data_branch.sh publish mirror "rbi-regs: $(date -u +%FT%TZ)"

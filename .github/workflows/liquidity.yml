@@ -59,4 +59,5 @@ jobs:
         run: python -m indiaopendata.liquidity.finish --data mirror/liquidity --crawl-ok "${{ steps.crawl.outcome == 'success' }}"
       - name: Publish to the data branch
         if: always() && steps.today.outputs.done != 'true'
-        run: scripts/data_branch.sh publish mirror "liquidity: $(date -u +%FT%TZ)"
+        run: |
+          scripts/data_branch.sh publish mirror "liquidity: $(date -u +%FT%TZ)"
