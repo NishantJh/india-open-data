@@ -16,3 +16,7 @@ def test_status_counts_parsed_records(tmp_path):
     status = finish(tmp_path, crawl_ok=True)
     assert status["ok"] is True and status["records"] == {"mmo": 2}
     assert json.loads((tmp_path / "status.json").read_text())["records"] == {"mmo": 2}
+
+
+def test_no_records_is_never_ok(tmp_path):
+    assert finish(tmp_path, crawl_ok=True)["ok"] is False

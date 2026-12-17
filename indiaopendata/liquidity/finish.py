@@ -24,7 +24,8 @@ def finish(data: Path, crawl_ok: bool) -> dict:
     parsed = {
         path.stem: sum(1 for _ in path.open(encoding="utf-8")) for path in sorted((data / "parsed").glob("*.jsonl"))
     }
-    return write_status(data, crawl_ok, records=parsed)
+    # No records at all means nothing was read, whatever the crawl said; readers must not trust it.
+    return write_status(data, crawl_ok and sum(parsed.values()) > 0, records=parsed)
 
 
 def main(argv: list[str] | None = None) -> None:
