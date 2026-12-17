@@ -1,0 +1,54 @@
+name: RBI regulation pages
+# Mirrors the RBI regulation pages for commercial banks into the data branch, folder rbi-regs/.
+# Runs on GitHub-hosted runners; public repositories get these minutes free.
+on:
+  schedule:
+    - cron: "47 0 * * *"   # 06:17 IST
+    - cron: "17 5 * * *"   # 10:47 IST, backup: does nothing if the morning run worked
+  workflow_dispatch:
+    inputs:
+      docs:
+        description: "Most documents to fetch per list in this run"
+        required: false
+        default: "300"
+      back_to:
+        description: "Oldest year of notifications to mirror"
+        required: false
+        default: "2016"
+
+concurrency:
+  group: data-branch   # every workflow that publishes to the data branch waits its turn
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    env:
+      GITHUB_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version-file: .python-version
+          cache: pip
+      - run: pip install .
+      - name: Check out the data branch
+        run: scripts/data_branch.sh checkout mirror
+      - name: Skip the backup run if this morning's run worked
+        id: today
+        run: |
+          done=false
+          if [ "${{ github.event.schedule }}" = "17 5 * * *" ]; then done=$(python scripts/ran_today.py mirror/rbi-regs); fi
+          echo "done=$done" >> "$GITHUB_OUTPUT"
+      - name: Mirror RBI pages
+        if: steps.today.outputs.done != 'true'
+        run: >-
+          python -m indiaopendata.rbiregs.mirror --out mirror/rbi-regs
+          --back-to "${{ inputs.back_to || '2016' }}" --docs "${{ inputs.docs || '300' }}"
+      - name: Publish to the data branch
+        if: always() && steps.today.outputs.done != 'true'
+        run: scripts/data_branch.sh publish mirror "rbi-regs: $(date -u +%FT%TZ)"

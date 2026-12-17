@@ -1,0 +1,362 @@
+"""Read RBI's press releases month by month and keep the ones used for banking liquidity data.
+
+    python -m indiaopendata.liquidity.crawl --from 2016-04 --recent-years 3 --max-releases 60 --backfill-releases 15
+
+The last three years are read first. Once they are complete, each run also goes a few releases
+further back, towards --from, so older years are added slowly.
+
+Each month's list is one form post. Each release is fetched once and kept unchanged under
+`data/raw/`; parsed records go to `data/parsed/`. The current and previous month's lists are read
+again after a day, because RBI adds to them; older lists and all releases are never fetched twice.
+"""
+
+from __future__ import annotations
+
+import argparse
+from collections import Counter
+from datetime import date, timedelta
+from pathlib import Path
+
+from indiaopendata.liquidity.fetch import PoliteFetcher
+from indiaopendata.liquidity.http import HttpBackend
+from indiaopendata.liquidity.parse.calendars import parse_fx_swap, parse_gsec_calendar, parse_tbill_calendar
+from indiaopendata.liquidity.parse.forwards import NotForwardBook, parse_forward_book
+from indiaopendata.liquidity.parse.listing import ListedRelease, form_fields, parse_press_release_list
+from indiaopendata.liquidity.parse.mmo import NotMoneyMarketOperations, parse_mmo
+from indiaopendata.liquidity.parse.outstanding import NotOutstandingList, parse_outstanding
+from indiaopendata.liquidity.parse.release import parse_release
+from indiaopendata.liquidity.parse.wss import NotWssTable, parse_rbi_balance_sheet, parse_reserve_money
+from indiaopendata.liquidity.sources import (
+    FORWARD_BOOK_KNOWN_ID,
+    GSEC_OUTSTANDING_URL,
+    PRESS_RELEASES_URL,
+    WSS_FIRST_KNOWN_ID,
+    ReleaseKind,
+    bulletin_page_url,
+    press_release_url,
+    wss_page_url,
+)
+from indiaopendata.liquidity.store import Store
+
+DAY_S = 24 * 3600
+# Recent lists are read again on every daily run, but not twice in one day (the backup run reuses them).
+LIST_MAX_AGE_S = 6 * 3600
+READ_KINDS = (
+    ReleaseKind.MONEY_MARKET_OPERATIONS,
+    ReleaseKind.TBILL_CALENDAR,
+    ReleaseKind.DATED_SECURITIES_CALENDAR,
+    ReleaseKind.FX_SWAP,
+)
+
+
+def months(start: date, end: date) -> list[date]:
+    """First day of each month from `start` to `end`, newest first."""
+    found: list[date] = []
+    current = date(end.year, end.month, 1)
+    first = date(start.year, start.month, 1)
+    while current >= first:
+        found.append(current)
+        current = date(current.year - 1, 12, 1) if current.month == 1 else date(current.year, current.month - 1, 1)
+    return found
+
+
+def list_month(fetcher: PoliteFetcher, month: date, today: date) -> list[ListedRelease]:
+    recent = (today.year * 12 + today.month) - (month.year * 12 + month.month) <= 1
+    max_age = LIST_MAX_AGE_S if recent else None
+    start = fetcher.get(PRESS_RELEASES_URL, max_age_s=LIST_MAX_AGE_S)
+    form = form_fields(start.text())
+    form.update({"hdnYear": str(month.year), "hdnMonth": str(month.month), "UsrFontCntr$btn": ""})
+    page = fetcher.get(PRESS_RELEASES_URL, max_age_s=max_age, form=form, cache_key=f"press-releases:{month:%Y-%m}")
+    return parse_press_release_list(page.text(), PRESS_RELEASES_URL)
+
+
+def read_release(fetcher: PoliteFetcher, store: Store, listed: ListedRelease) -> bool:
+    html = fetcher.get(press_release_url(listed.prid)).text()
+    kind = listed.kind
+    try:
+        if kind is ReleaseKind.MONEY_MARKET_OPERATIONS:
+            store.save_mmo([(listed.prid, parse_mmo(html))])
+            return True
+        released_on = parse_release(html).released_on or listed.listed_on
+        if kind is ReleaseKind.TBILL_CALENDAR:
+            items = parse_tbill_calendar(html)
+        elif kind is ReleaseKind.DATED_SECURITIES_CALENDAR:
+            items = parse_gsec_calendar(html)
+        elif kind is ReleaseKind.FX_SWAP:
+            swap = parse_fx_swap(html)
+            items = [swap] if swap is not None else []
+        else:
+            return False
+        if items:
+            store.save_release_items(kind.value, listed.prid, released_on, items)
+        return bool(items)
+    except NotMoneyMarketOperations:
+        return False
+
+
+def crawl(fetcher: PoliteFetcher, store: Store, start: date, end: date, today: date, max_releases: int) -> Counter:
+    counts: Counter = Counter()
+    rows = store.seen_rows()
+    seen = {row["prid"] for row in rows if row["ok"]}
+    failed = {row["prid"] for row in rows if not row["ok"]}
+    for month in months(start, end):
+        if counts["fetched"] >= max_releases:
+            counts["months_left"] += 1
+            continue
+        listed = [r for r in list_month(fetcher, month, today) if r.kind in READ_KINDS]
+        counts["months"] += 1
+        for release in listed:
+            if release.prid in seen:
+                continue
+            if release.prid in failed and fetcher.latest(press_release_url(release.prid)) is not None:
+                # Read again from the kept copy, outside the fetch budget, so a parser fix picks it up.
+                ok = read_release(fetcher, store, release)
+                store.mark_seen(release.prid, release.kind.value if release.kind else "", release.title, ok)
+                seen.add(release.prid)
+                counts[f"{release.kind.value}_{'ok' if ok else 'unparsed'}_again"] += 1
+                continue
+            if counts["fetched"] >= max_releases:
+                counts["releases_left"] += 1
+                continue
+            ok = read_release(fetcher, store, release)
+            store.mark_seen(release.prid, release.kind.value if release.kind else "", release.title, ok)
+            seen.add(release.prid)
+            counts["fetched"] += 1
+            counts[f"{release.kind.value}_{'ok' if ok else 'unparsed'}"] += 1
+    return counts
+
+
+WSS_GAP_TO_STOP = 40  # pages in a row with no table: past the newest published page
+
+
+def read_wss_page(fetcher: PoliteFetcher, store: Store, page_id: int, max_age_s: float | None = None) -> str:
+    """Fetch one WSS page and keep it if it is one of the two tables used. Returns what it held."""
+    html = fetcher.get(wss_page_url(page_id), max_age_s=max_age_s).text()
+    for kind, parse in (("wss_rbi_balance", parse_rbi_balance_sheet), ("wss_reserve_money", parse_reserve_money)):
+        try:
+            store.save_dated(kind, parse(html), page_id)
+            return kind
+        except NotWssTable:
+            continue
+    return "table" if "crore" in html.lower() else "empty"
+
+
+def crawl_wss(fetcher: PoliteFetcher, store: Store, max_pages: int, oldest: date, forward: bool = True) -> Counter:
+    """Walk WSS page ids: first forward to the newest published page, then back for history.
+
+    Each week's supplement is about 17 pages with consecutive ids, so going back a year costs about
+    900 pages. Pages already read are skipped; the walk stops at `max_pages` and resumes next run.
+    """
+    counts: Counter = Counter()
+    seen = store.wss_pages()
+    new: dict[int, str] = {}
+    newest = max(seen) if seen else WSS_FIRST_KNOWN_ID - 1
+    empty_run, page_id = 0, newest + 1
+    while forward and counts["fetched"] < max_pages and empty_run < WSS_GAP_TO_STOP:
+        kind = read_wss_page(fetcher, store, page_id, max_age_s=DAY_S)  # may not be published yet
+        new[page_id] = kind
+        counts["fetched"] += 1
+        counts[kind] += 1
+        empty_run = empty_run + 1 if kind == "empty" else 0
+        page_id += 1
+    page_id = (min(seen) if seen else WSS_FIRST_KNOWN_ID) - 1
+    dates = [r.as_on for r in store.reserve_money()]
+    while counts["fetched"] < max_pages and page_id > 0 and (not dates or min(dates) > oldest):
+        if page_id not in seen:
+            kind = read_wss_page(fetcher, store, page_id)
+            new[page_id] = kind
+            counts["fetched"] += 1
+            counts[kind] += 1
+            if kind == "wss_reserve_money":
+                dates = [r.as_on for r in store.reserve_money()]
+        page_id -= 1
+    # Ids past the newest page are not yet published: do not remember them as empty.
+    while new and max(new) > newest and new[max(new)] == "empty":
+        new.pop(max(new))
+    store.mark_wss_pages(new)
+    return counts
+
+
+# Each month's forward book table sits about 64 to 68 Bulletin page ids after the month before.
+# Ids are tried nearest the usual gap first.
+FORWARD_GAPS = tuple(sorted(range(55, 81), key=lambda gap: abs(gap - 66)))
+FORWARD_LAG_DAYS = 31 + 56  # a month's table appears about eight weeks after the month ends
+
+
+def read_bulletin_page(fetcher: PoliteFetcher, store: Store, page_id: int, max_age_s: float | None = None) -> str:
+    html = fetcher.get(bulletin_page_url(page_id), max_age_s=max_age_s).text()
+    try:
+        store.save_dated("forward_book", parse_forward_book(html), page_id)
+        return "forward_book"
+    except NotForwardBook:
+        return "other"
+
+
+def crawl_forwards(fetcher: PoliteFetcher, store: Store, max_pages: int, oldest: date, today: date) -> Counter:
+    """Find RBI's monthly forward book table (Bulletin table 4A): the next month's table once it is
+    due, then earlier months back to `oldest`. Stops at `max_pages` and resumes next run."""
+    counts: Counter = Counter()
+    seen = store.bulletin_pages()
+    new: dict[int, str] = {}
+    pages = store.forward_book_pages()
+
+    def probe(base: int, step: int, max_age_s: float | None) -> int | None:
+        for gap in FORWARD_GAPS:
+            page_id = base + step * gap
+            if page_id <= 0 or page_id in seen or page_id in new:
+                continue
+            if counts["fetched"] >= max_pages:
+                return None
+            kind = read_bulletin_page(fetcher, store, page_id, max_age_s)
+            new[page_id] = kind
+            counts["fetched"] += 1
+            counts[kind] += 1
+            if kind == "forward_book":
+                return page_id
+        return None
+
+    if not pages and FORWARD_BOOK_KNOWN_ID not in seen:
+        new[FORWARD_BOOK_KNOWN_ID] = read_bulletin_page(fetcher, store, FORWARD_BOOK_KNOWN_ID)
+        counts["fetched"] += 1
+        counts[new[FORWARD_BOOK_KNOWN_ID]] += 1
+        pages = store.forward_book_pages()
+    if pages:
+        newest = max(pages)
+        if today > pages[newest] + timedelta(days=FORWARD_LAG_DAYS):
+            before = dict(new)
+            if probe(newest, 1, DAY_S) is None:
+                # The next table may not be out yet: forget these ids so a later run tries them again.
+                new = before
+                counts["next_not_found"] += 1
+        pages = store.forward_book_pages()
+        while counts["fetched"] < max_pages and pages[min(pages)] > oldest:
+            if probe(min(pages), -1, None) is None:
+                if counts["fetched"] < max_pages:
+                    counts["gap"] += 1  # no table within the usual gap: stop going back
+                break
+            pages = store.forward_book_pages()
+    store.mark_bulletin_pages(new)
+    return counts
+
+
+def reparse(fetcher: PoliteFetcher, store: Store) -> Counter:
+    """Parse every stored release again from its kept copy, after a parser fix. Fetches nothing new."""
+    counts: Counter = Counter()
+    for row in store.seen_rows():
+        kind = ReleaseKind(row["kind"]) if row["kind"] else None
+        if kind not in READ_KINDS or fetcher.latest(press_release_url(int(row["prid"]))) is None:
+            continue
+        listed = ListedRelease(int(row["prid"]), row["title"], None, kind)
+        ok = read_release(fetcher, store, listed)
+        store.mark_seen(listed.prid, row["kind"], row["title"], ok)
+        counts[f"{row['kind']}_{'ok' if ok else 'unparsed'}"] += 1
+    return counts
+
+
+def years_back(today: date, years: int) -> date:
+    """First day of the month `years` years before `today`."""
+    return date(today.year - years, today.month, 1)
+
+
+def crawl_recent_first(
+    fetcher: PoliteFetcher,
+    store: Store,
+    oldest: date,
+    end: date,
+    today: date,
+    recent_years: int,
+    max_releases: int,
+    max_wss_pages: int,
+    backfill_releases: int,
+    backfill_wss_pages: int,
+) -> Counter:
+    """Read the last `recent_years` first. Once they are complete, go back towards `oldest` a few
+    pages a run, so older years are added slowly and the daily job stays short."""
+    recent = max(years_back(today, recent_years), oldest)
+    counts = crawl(fetcher, store, recent, end, today, max_releases)
+    if counts["releases_left"] == 0 and counts["months_left"] == 0 and backfill_releases and recent > oldest:
+        before = date(recent.year - 1, 12, 1) if recent.month == 1 else date(recent.year, recent.month - 1, 1)
+        older = crawl(fetcher, store, oldest, before, today, backfill_releases)
+        counts.update({f"backfill_{k}": v for k, v in older.items()})
+    if max_wss_pages:
+        counts.update({f"wss_{k}": v for k, v in crawl_wss(fetcher, store, max_wss_pages, recent).items()})
+        dates = [r.as_on for r in store.reserve_money()]
+        if backfill_wss_pages and dates and min(dates) <= recent + timedelta(days=7) and recent > oldest:
+            older = crawl_wss(fetcher, store, backfill_wss_pages, oldest, forward=False)
+            counts.update({f"backfill_wss_{k}": v for k, v in older.items()})
+    return counts
+
+
+TOTAL_TOLERANCE = 1.0  # ₹ crore: rows must add up to the page's own total
+
+
+def crawl_outstanding(fetcher: PoliteFetcher, store: Store) -> Counter:
+    """RBI's monthly list of Government securities outstanding: maturity dates and amounts.
+
+    Read at most once a day. A list whose rows do not add up to the page's total is kept but counted,
+    so the data job's log shows it.
+    """
+    counts: Counter = Counter()
+    html = fetcher.get(GSEC_OUTSTANDING_URL, max_age_s=DAY_S).text()
+    try:
+        found = parse_outstanding(html)
+    except NotOutstandingList:
+        counts["unparsed"] += 1
+        return counts
+    store.save_outstanding(found)
+    counts["securities"] = len(found.securities)
+    if found.total is not None and abs(sum(s.amount for s in found.securities) - found.total) > TOTAL_TOLERANCE:
+        counts["total_mismatch"] += 1
+    return counts
+
+
+def _month(text: str) -> date:
+    year, month = text.split("-")
+    return date(int(year), int(month), 1)
+
+
+def main(argv: list[str] | None = None) -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--data", type=Path, default=Path("data"))
+    parser.add_argument("--from", dest="start", default="2016-04", help="oldest month to go back to, YYYY-MM")
+    parser.add_argument("--recent-years", type=int, default=3, help="years read first, before older ones")
+    parser.add_argument("--backfill-releases", type=int, default=0, help="older releases to fetch per run")
+    parser.add_argument("--backfill-wss-pages", type=int, default=0, help="older WSS pages to fetch per run")
+    parser.add_argument("--to", dest="end", default=None, help="last month, YYYY-MM (default: this month)")
+    parser.add_argument("--max-releases", type=int, default=300, help="most releases to fetch in this run")
+    parser.add_argument("--max-wss-pages", type=int, default=0, help="most WSS pages to fetch in this run")
+    parser.add_argument("--max-bulletin-pages", type=int, default=0, help="most Bulletin pages to probe")
+    parser.add_argument("--skip-outstanding", action="store_true", help="don't read the G-sec outstanding list")
+    parser.add_argument("--reparse", action="store_true", help="parse kept copies again; fetch nothing")
+    args = parser.parse_args(argv)
+    today = date.today()
+    end = _month(args.end) if args.end else today
+    fetcher = PoliteFetcher(HttpBackend(), args.data / "raw")
+    store = Store(args.data)
+    if args.reparse:
+        counts = reparse(fetcher, store)
+    else:
+        counts = crawl_recent_first(
+            fetcher,
+            store,
+            _month(args.start),
+            end,
+            today,
+            args.recent_years,
+            args.max_releases,
+            args.max_wss_pages,
+            args.backfill_releases,
+            args.backfill_wss_pages,
+        )
+        if not args.skip_outstanding:
+            outstanding = crawl_outstanding(fetcher, store)
+            counts.update({f"outstanding_{k}": v for k, v in outstanding.items()})
+        if args.max_bulletin_pages:
+            forwards = crawl_forwards(fetcher, store, args.max_bulletin_pages, _month(args.start), today)
+            counts.update({f"bulletin_{k}": v for k, v in forwards.items()})
+    for key in sorted(counts):
+        print(f"{key}: {counts[key]}")
+
+
+if __name__ == "__main__":
+    main()

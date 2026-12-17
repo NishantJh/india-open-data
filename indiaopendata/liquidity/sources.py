@@ -1,0 +1,73 @@
+"""Where RBI publishes the releases used for banking liquidity data."""
+
+from __future__ import annotations
+
+import re
+from enum import StrEnum
+
+BASE = "https://www.rbi.org.in/Scripts"
+ALLOWED_HOSTS = frozenset({"rbi.org.in", "www.rbi.org.in", "rbidocs.rbi.org.in"})
+PRESS_RELEASES_URL = f"{BASE}/BS_PressReleaseDisplay.aspx"
+# "List of Government of India Securities outstanding" (Data Releases), updated monthly.
+GSEC_OUTSTANDING_URL = f"{BASE}/BS_ViewContent.aspx?Id=1956"
+
+
+class ReleaseKind(StrEnum):
+    MONEY_MARKET_OPERATIONS = "mmo"
+    TBILL_CALENDAR = "tbill_calendar"
+    DATED_SECURITIES_CALENDAR = "gsec_calendar"
+    SDL_CALENDAR = "sdl_calendar"
+    FX_SWAP = "fx_swap"
+    OMO = "omo"
+    CRR = "crr"
+
+
+# Title patterns, checked in order. Titles are RBI's own; matching is case-insensitive.
+_KINDS: tuple[tuple[ReleaseKind, re.Pattern[str]], ...] = (
+    (ReleaseKind.MONEY_MARKET_OPERATIONS, re.compile(r"^money market operations as on", re.I)),
+    (ReleaseKind.TBILL_CALENDAR, re.compile(r"calendar for auction of government of india treasury bills", re.I)),
+    # State calendars first: "Indicative Calendar of Market borrowings by State Governments/ Union Territories".
+    (ReleaseKind.SDL_CALENDAR, re.compile(r"calendar .*(state government securities|by state governments)", re.I)),
+    (
+        ReleaseKind.DATED_SECURITIES_CALENDAR,
+        re.compile(r"(issuance|indicative) calendar (for|of) (marketable dated securities|market borrowings)", re.I),
+    ),
+    (ReleaseKind.FX_SWAP, re.compile(r"(usd|us dollar)\s*/?\s*inr .*swap", re.I)),
+    (ReleaseKind.OMO, re.compile(r"open market operations?|\bomo\b", re.I)),
+    (ReleaseKind.CRR, re.compile(r"cash reserve ratio|\bcrr\b", re.I)),
+)
+
+
+def release_kind(title: str) -> ReleaseKind | None:
+    """The kind of release a press release title names, or None when it is not read here."""
+    text = " ".join(title.split())
+    for kind, pattern in _KINDS:
+        if pattern.search(text):
+            return kind
+    return None
+
+
+def press_release_url(prid: int) -> str:
+    if not isinstance(prid, int) or isinstance(prid, bool) or prid <= 0:
+        raise ValueError(f"Press release ids are positive integers, got {prid!r}")
+    return f"{PRESS_RELEASES_URL}?prid={prid}"
+
+
+WSS_PAGE_URL = BASE + "/WSSView.aspx?Id={page_id}"
+WSS_FIRST_KNOWN_ID = 28749  # Reserve Money table, WSS of October 2, 2026, read on RBI's site
+
+
+def wss_page_url(page_id: int) -> str:
+    return WSS_PAGE_URL.format(page_id=page_id)
+
+
+BULLETIN_PAGE_URL = BASE + "/BS_ViewBulletin.aspx?Id={page_id}"
+# Table 4A (forward book) of the RBI Bulletin of November 25, 2026, as on September 30, 2026, read on
+# RBI's site. Each month's table sits about 64 to 68 page ids after the month before.
+FORWARD_BOOK_KNOWN_ID = 24595
+
+
+def bulletin_page_url(page_id: int) -> str:
+    if not isinstance(page_id, int) or isinstance(page_id, bool) or page_id <= 0:
+        raise ValueError(f"Bulletin page ids are positive integers, got {page_id!r}")
+    return BULLETIN_PAGE_URL.format(page_id=page_id)

@@ -1,1 +1,59 @@
 # india-open-data
+
+Open mirrors of public Reserve Bank of India pages, and the records parsed from them, refreshed
+every day by GitHub Actions. The code is MIT licensed. The data is RBI's: see [DATA_NOTICE.md](DATA_NOTICE.md).
+
+## Datasets
+
+Both live on the `data` branch, which holds only the newest copy (it is rebuilt as one commit on
+every run, so the repository does not grow with each day's list pages).
+
+| Folder | What | When (IST) |
+|-|-|-|
+| `rbi-regs/` | RBI notifications, Master Directions (groups 403 and 419), draft directions, drafts, FAQs and the withdrawn-circulars list, for commercial banks, from 2016 | 06:17 daily, backup 10:47 |
+| `liquidity/` | Money Market Operations, T-bill and G-sec calendars, FX swaps, WSS tables and Bulletin forward-book pages, from April 2016 | 10:33 Monday to Saturday, backup 13:03 |
+
+Each folder has a `status.json`: `finished_at` (UTC), and `ok`, which is true only when the run
+read every list and page it meant to. Readers should check it before trusting the day's data.
+
+### `rbi-regs/`
+
+- `pages/<key>/index.json` and one `.html` file per distinct version of the page, exactly as RBI served it.
+  `<key>` is the first 32 hex digits of the SHA-256 of the page address (or, for a notifications
+  year list, of `notifications:<year>:0`). The newest version is the last entry in `index.json`.
+- `listed.json`: for each list, the dates each page has carried on it. A Master Direction is read
+  again when its date changes, because RBI amends it in place.
+- List pages keep only their newest copy. Documents keep every version.
+
+### `liquidity/`
+
+- `raw/<key>/`: the same page layout, for press releases, WSS and Bulletin pages.
+- `parsed/*.jsonl`: one JSON record per line (money market operations, auctions, calendars, swaps,
+  WSS tables, forward books, G-sec outstanding).
+
+## Reading the data
+
+One file over HTTPS, no token needed:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/NishantJh/india-open-data/data/liquidity/status.json
+```
+
+One folder, without downloading the rest:
+
+```bash
+git clone --depth 1 --filter=blob:none --sparse --branch data https://github.com/NishantJh/india-open-data
+cd india-open-data && git sparse-checkout set liquidity/parsed
+```
+
+## Run it yourself
+
+```bash
+pip install -e ".[dev]"
+python -m indiaopendata.rbiregs.mirror --out mirror/rbi-regs --back-to 2025 --docs 5
+python -m indiaopendata.liquidity.crawl --data mirror/liquidity --max-releases 5
+pytest -q
+```
+
+The crawlers are polite: one request every 2.5 seconds, a clear user agent, retries with backoff,
+and every page is fetched once unless RBI changes it.
