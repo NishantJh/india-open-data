@@ -1,0 +1,11 @@
+Metadata-Version: 2.4
+Name: indiaopendata
+Version: 0.1.0
+Summary: Open mirrors of public RBI pages and the records parsed from them
+License-Expression: MIT
+Requires-Python: >=3.12
+Requires-Dist: beautifulsoup4
+Requires-Dist: lxml
+Provides-Extra: dev
+Requires-Dist: pytest; extra == "dev"
+Requires-Dist: ruff; extra == "dev"
