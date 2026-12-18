@@ -108,6 +108,7 @@ def chart(s,kind,cats,series,x,y,w,h,title,fmt='0.0',lbl=False,legend=True,cols=
         else: se.format.fill.solid(); se.format.fill.fore_color.rgb=cl[i%6]
     if kind==T.COLUMN_CLUSTERED: ch.plots[0].gap_width=60
     if lbl:
+        va.visible=False; va.has_major_gridlines=False
         pl=ch.plots[0]; pl.has_data_labels=True; dl=pl.data_labels; dl.font.size=Pt(9); dl.number_format=fmt; dl.number_format_is_linked=False
     if kind==T.LINE and len(cats)>14:
         ca=ch.category_axis._element
@@ -427,9 +428,12 @@ def eff_fade(spid,dur,node):
     return f'<p:par><p:cTn id="{nid()}" presetID="10" presetClass="entr" presetSubtype="0" fill="hold" grpId="0" nodeType="{node}"><p:stCondLst><p:cond delay="0"/></p:stCondLst><p:childTnLst>{_set_vis(spid)}<p:animEffect transition="in" filter="fade"><p:cBhvr><p:cTn id="{nid()}" dur="{dur}"/><p:tgtEl><p:spTgt spid="{spid}"/></p:tgtEl></p:cBhvr></p:animEffect></p:childTnLst></p:cTn></p:par>'
 def eff_fadeout(spid,dur,node):
     return f'<p:par><p:cTn id="{nid()}" presetID="10" presetClass="exit" presetSubtype="0" fill="hold" grpId="0" nodeType="{node}"><p:stCondLst><p:cond delay="0"/></p:stCondLst><p:childTnLst><p:animEffect transition="out" filter="fade"><p:cBhvr><p:cTn id="{nid()}" dur="{dur}"/><p:tgtEl><p:spTgt spid="{spid}"/></p:tgtEl></p:cBhvr></p:animEffect><p:set><p:cBhvr><p:cTn id="{nid()}" dur="1" fill="hold"><p:stCondLst><p:cond delay="{dur-1}"/></p:stCondLst></p:cTn><p:tgtEl><p:spTgt spid="{spid}"/></p:tgtEl><p:attrNameLst><p:attrName>style.visibility</p:attrName></p:attrNameLst></p:cBhvr><p:to><p:strVal val="hidden"/></p:to></p:set></p:childTnLst></p:cTn></p:par>'
-def eff_move(spid,dx,dy,sc,dur,node):
-    return (f'<p:par><p:cTn id="{nid()}" presetID="0" presetClass="path" presetSubtype="0" accel="30000" decel="30000" fill="hold" nodeType="{node}"><p:stCondLst><p:cond delay="0"/></p:stCondLst><p:childTnLst>'
-      f'<p:animMotion origin="layout" path="M 0 0 L {dx:.5f} {dy:.5f} E" pathEditMode="relative" rAng="0" ptsTypes="AA"><p:cBhvr><p:cTn id="{nid()}" dur="{dur}" fill="hold"/><p:tgtEl><p:spTgt spid="{spid}"/></p:tgtEl><p:attrNameLst><p:attrName>ppt_x</p:attrName><p:attrName>ppt_y</p:attrName></p:attrNameLst></p:cBhvr></p:animMotion>'
+def eff_move2(spid,d1,d2,sc,dur,node):
+    dx1,dy1=d1; dx2,dy2=d2
+    return eff_move(spid,dx1,dy1,sc,dur,node,path=f'M 0 0 L {dx1:.5f} {dy1:.5f} L {dx1+dx2:.5f} {dy1+dy2:.5f} E',pts='AAA',acc='0')
+def eff_move(spid,dx,dy,sc,dur,node,path=None,pts='AA',acc='30000'):
+    return (f'<p:par><p:cTn id="{nid()}" presetID="0" presetClass="path" presetSubtype="0" accel="{acc}" decel="{acc}" fill="hold" nodeType="{node}"><p:stCondLst><p:cond delay="0"/></p:stCondLst><p:childTnLst>'
+      f'<p:animMotion origin="layout" path="{path or f'M 0 0 L {dx:.5f} {dy:.5f} E'}" pathEditMode="relative" rAng="0" ptsTypes="{pts}"><p:cBhvr><p:cTn id="{nid()}" dur="{dur}" fill="hold"/><p:tgtEl><p:spTgt spid="{spid}"/></p:tgtEl><p:attrNameLst><p:attrName>ppt_x</p:attrName><p:attrName>ppt_y</p:attrName></p:attrNameLst></p:cBhvr></p:animMotion>'
       f'<p:animScale><p:cBhvr><p:cTn id="{nid()}" dur="{dur}" fill="hold"/><p:tgtEl><p:spTgt spid="{spid}"/></p:tgtEl></p:cBhvr><p:by x="{int(sc*100000)}" y="{int(sc*100000)}"/></p:animScale></p:childTnLst></p:cTn></p:par>')
 def add_timing(sl,groups,bld):
     IDS.n=2
@@ -445,7 +449,8 @@ def add_timing(sl,groups,bld):
     sl._element.append(etree.fromstring(xml))
 for idx,sl in enumerate(P.slides):
     charts=[sh for sh in sl.shapes if sh.has_chart]
-    if not charts: continue
+    if idx==2: charts=[]
+    elif not charts: continue
     groups=[]; bld=''; t=0
     is3=(idx==2)
     for k,sh in enumerate(charts):
@@ -453,13 +458,14 @@ for idx,sl in enumerate(P.slides):
         groups.append((t,[lambda nd,sid=sid,dur=dur:eff_wipe(sid,dur,nd)])); bld+=f'<p:bldGraphic spid="{sid}" grpId="0"><p:bldAsOne/></p:bldGraphic>'
         t+=dur+300 if not is3 else 0
     if is3:
-        g=GDP_ANIM; nm=g['names']; DUR=4500
-        for step,(t0) in enumerate([1200,6200]):
-            items=[]
-            for n in nm:
-                x1,y1,d1=g['pos'](n,step); x2,y2,d2=g['pos'](n,step+1); sid=g['bub'][n].shape_id
-                items.append(lambda nd,sid=sid,dx=(x2-x1)/13.333,dy=(y2-y1)/7.5,sc=d2/d1:eff_move(sid,dx,dy,sc,DUR,nd))
-            ysid=g['yl'][step+1].shape_id; items.append(lambda nd,ysid=ysid:eff_fade(ysid,800,nd)); bld+=f'<p:bldP spid="{ysid}" grpId="0" animBg="1"/>'
-            groups.append((t0,items))
+        groups=[]; bld=''
+        g=GDP_ANIM; nm=g['names']; LEG=4500
+        items=[]
+        for n in nm:
+            x0,y0,d0=g['pos'](n,0); x1,y1,d1=g['pos'](n,1); x2,y2,d2=g['pos'](n,2); sid=g['bub'][n].shape_id
+            items.append(lambda nd,sid=sid,a=((x1-x0)/13.333,(y1-y0)/7.5),b=((x2-x1)/13.333,(y2-y1)/7.5),sc=d2/d0:eff_move2(sid,a,b,sc,2*LEG,nd))
+        groups.append((1200,items))
+        for k,t0 in ((1,1200+LEG),(2,1200+2*LEG)):
+            ysid=g['yl'][k].shape_id; groups.append((t0,[lambda nd,ysid=ysid:eff_fade(ysid,600,nd)])); bld+=f'<p:bldP spid="{ysid}" grpId="0" animBg="1"/>'
     add_timing(sl,groups,bld)
 P.save('/home/claude/out/US_EZ_China_India_Economy_Markets_Dec2026_v2.pptx'); print(NUM[0])
