@@ -95,4 +95,30 @@ for w in wb:
     for row in w.iter_rows():
         for c in row:
             if c.font.name!='Arial' : c.font=Font(name='Arial',size=10,bold=c.font.bold,color=c.font.color)
-wb.save(OUT); print('ok')
+
+# ---- v2 extra tabs
+def bar(name,cats,series,note,title,kind='bar',fmt='0.0',pos='G2'):
+    ws=wb.create_sheet(name); ws.append(['Category']+list(series))
+    for c in ws[1]: c.font=H; c.fill=HF
+    for i,cat in enumerate(cats): ws.append([cat]+[series[k][i] for k in series])
+    ws.cell(1,len(series)+3,note).font=Font(name='Arial',size=9,italic=True)
+    ch=BarChart() if kind=='bar' else LineChart(); ch.title=title; ch.width=20; ch.height=10; ch.roundedCorners=False; ch.legend.overlay=False; ch.x_axis.delete=False; ch.y_axis.delete=False
+    ch.add_data(Reference(ws,min_col=2,max_col=len(series)+1,min_row=1,max_row=len(cats)+1),titles_from_data=True); ch.set_categories(Reference(ws,min_col=1,min_row=2,max_row=len(cats)+1))
+    ws.add_chart(ch,pos)
+Q8=['Q4-24','Q1-25','Q2-25','Q3-25','Q4-25','Q1-26','Q2-26','Q3-26']
+bar('11_US_GDP',Q8,{'US real GDP % q/q annualised':[2.4,-0.6,3.8,4.4,0.5,2.5,2.2,4.3]},'BEA. Q4-24 and Q1-25 from earlier BEA releases.','US real GDP growth')
+bar('12_EZ_GDP',Q8[1:],{'Euro area real GDP % q/q':[0.6,0.1,0.3,0.2,0.0,0.6,0.4]},'Eurostat.','Euro area real GDP growth')
+bar('13_China_GDP',Q8,{'China real GDP % y/y':[5.4,5.4,5.2,4.8,4.5,5.0,4.3,4.5]},'NBS.','China real GDP growth')
+bar('14_India_GDP',Q8,{'India real GDP % y/y':[7.4,None,None,8.4,8.0,7.8,7.8,7.9]},'MoSPI new 2022-23 base series, calendar quarters; Q1-25, Q2-25 not collected.','India real GDP growth')
+bar('15_Common_qtr',['US','Euro area','China','India'],{'Q3 2026 % y/y':[2.1,1.3,4.5,7.9]},'US per Eurostat comparison; EZ Eurostat; China NBS; India MoSPI (Jul-Sep 2026).','Latest common quarter')
+bar('16_Inflation',['US','Euro area','China','India'],{'Nov 2025':[2.7,2.2,0.7,0.7],'Nov 2026':[3.7,3.7,0.6,6.2]},'Official CPI/HICP releases; Nov-25 from official releases.','Headline inflation')
+bar('17_EZ_details',['Energy','Services','Food, alc, tobacco','Non-energy goods'],{'HICP % y/y Nov 2026':[18.1,3.1,1.7,1.1]},'Eurostat flash. France-Germany 10Y spread (bp): Jan 56, 23 Oct 176, 6 Nov 154, early Dec 125.','Euro area HICP components')
+bar('18_China_prices',['PPI Oct','PPI Nov','CPI Oct','CPI Nov','Core CPI Nov'],{'% y/y':[5.7,5.3,0.7,0.6,0.8]},'NBS.','China prices')
+PE={2024:[22.97,22.66,22.87,22.82,21.52,22.32,23.25,22.95,23.61,23.38,22.23,22.40],2025:[21.36,20.48,20.05,21.30,22.14,22.44,22.58,21.71,21.90,22.64,22.52,22.64],2026:[22.37,22.35,20.55,20.99,20.59,20.56,20.73,20.56,19.78,19.27,20.62,21.09]}
+bar('19_Nifty_PE',[f'{m}-{str(y)[2:]}' for y in PE for m in ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']],{'Nifty 50 PE monthly median':[v for y in PE for v in PE[y]]},'nifty-pe-ratio.com heatmap export 18 Dec 2026; Dec-26 month to date.','Nifty 50 PE',kind='line')
+bar('20_Fed_dots_odds',['2026','2027','2028','2029','Longer run'],{'Median dot %':[4.1,4.6,4.1,3.6,3.4]},'FOMC SEP 9 Dec 2026. Market odds: Jan hike ~75%, 50bp+ by Nov-27 76.5%, 3+ hikes 42.4% (Kalshi/CME).','Fed median dots')
+bar('21_RBI_CPI_proj',['FY27','Q3 FY27','Q4 FY27','Q1 FY28','Q2 FY28'],{'RBI CPI projection %':[5.3,6.3,6.1,5.8,5.3]},'RBI 4 Dec 2026.','RBI CPI projection')
+bar('22_Outlook_growth',['US','Euro area','China','India'],{'2026':[2.3,1.1,4.5,7.0],'2027':[2.3,1.2,4.0,7.0]},'IMF WEO Oct 2026. Implied USD/INR: spot 92.27, 6M 94.46, 1Y 96.13 (spot x (1+premium)).','IMF growth')
+bar('23_China_youth_unemp',['Jun-26','Jul-26','Aug-26','Sep-26','Oct-26'],{'Youth unemployment 16-24 %':[14.9,17.9,18.9,18.0,17.2]},'NBS via press (excl. students). Overall urban rate 5.1% Oct.','China youth unemployment')
+wb.save(OUT); print('ok2')
+
