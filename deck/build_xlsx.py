@@ -121,5 +121,10 @@ bar('21_RBI_CPI_proj',['FY27','Q3 FY27','Q4 FY27','Q1 FY28','Q2 FY28'],{'RBI CPI
 bar('22_Outlook_growth',['US','Euro area','China','India'],{'2026':[2.3,1.1,4.5,7.0],'2027':[2.3,1.2,4.0,7.0]},'IMF WEO Oct 2026. Implied USD/INR: spot 92.27, 6M 94.46, 1Y 96.13 (spot x (1+premium)).','IMF growth')
 bar('23_China_youth_unemp',['Jun-26','Jul-26','Aug-26','Sep-26','Oct-26'],{'Youth unemployment 16-24 %':[14.9,17.9,18.9,18.0,17.2]},'NBS via press (excl. students). Overall urban rate 5.1% Oct.','China youth unemployment')
 bar('24_RBI_scenarios',['Dec-26','Q4 FY27','Q1 FY28','Q2 FY28'],{'Repo +25bp':[6.0,6.25,6.25,6.25],'Repo +50bp':[6.0,6.5,6.5,6.5],'RBI CPI projection %':[6.3,6.1,5.8,5.3]},'Presenter scenarios: RBI expected to hike a further 25-50bp in next 6 months (user view 18 Dec 2026). CPI: RBI 4 Dec.','RBI repo scenarios')
+bar('25_GDP_size_timelapse',['2024','2025','2026'],{'US':[29185,30507,32642],'China':[18744,19398,21546],'Euro area':[16601,18010,18010],'India':[3909,4187,4060]},'Nominal GDP $bn used in animated bubble slide 3. 2026 IMF WEO Oct 2026 (US, China, India); euro area World Bank 2024-25, 2026 held at 2025. 2024-25 US/China/India points to be verified against IMF WEO.','Nominal GDP ($bn)',fmt='#,##0')
+bar('26_GDP_growth_timelapse',['2024','2025','2026'],{'US':[2.8,2.1,2.3],'China':[5.0,5.0,4.5],'Euro area':[0.9,1.5,1.1],'India':[6.5,7.6,7.0]},'Real GDP growth % for animated bubble slide 3. 2026 IMF WEO Oct 2026; 2024-25 India and US/China points to be verified.','Real GDP growth (%)')
+MMX=['Dec-25','Jan-26','Feb-26','Mar-26','Apr-26','May-26','Jun-26','Jul-26','Aug-26','Sep-26','Oct-26','Nov-26']
+bar('27_India_WPI',MMX,{'WPI inflation % y/y':[0.3,1.2,2.2,4.0,8.4,9.9,10.0,9.8,9.9,11.4,12.3,11.9]},'Read from PricePulse India chart (OEA WPI 2022-23=100); approximate.','India WPI inflation',kind='line')
+bar('28_CPI_breadth',MMX,{'Share of CPI items above 6% (%)':[11.5,11.2,12.8,13.1,15.4,17.0,18.7,18.4,19.3,22.3,26.5,32.4]},'Read from PricePulse India chart (MoSPI CPI 2024=100 item indices and weights); approximate.','Share of CPI items rising above 6% a year',kind='line')
 wb.save(OUT); print('ok2')
 

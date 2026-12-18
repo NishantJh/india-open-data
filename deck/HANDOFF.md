@@ -31,3 +31,10 @@ Slide outline: 1 title/agenda; 2 GDP bubble; 3 oil shock; 4-7 US/EZ/China/India 
 - Slide 7 China now has youth unemployment chart (NBS 16-24 ex students: Jun 14.9, Jul 17.9, Aug 18.9, Sep 18.0, Oct 17.2) plus housing/consumption KPIs.
 
 - Convention (user, 18 Dec): use Indian FY and quarters everywhere (Q1 = Apr-Jun, Q3 FY27 = Oct-Dec 2026). Charts for US/EZ/China/India growth relabelled Q3 FY25..Q2 FY27 (calendar Q4-24..Q3-26). Any new slide must follow this; state calendar months when ambiguous.
+
+## Update 18 Dec 13:00 (design v3, 31 slides)
+- Palette cut to 4 hues with tints (navy, blue, teal, rust). Titles Title Case, no semicolons, no meta wording ("for effect", "presenter", "earlier outlook").
+- Line charts: no markers, 1.5pt. Area charts for youth unemployment and FPI AUC. Native chart wipe-in animation on every chart slide (auto, after slide opens). Slide 3 bubbles are autoshapes (not a native chart) with PowerPoint motion-path + scale animation 2024>2025>2026; static view shows 2024. Only tested in LibreOffice render, not PowerPoint.
+- Slide 3 history (2024-25 nominal GDP and growth) is approximate/from memory except euro area World Bank: verify against IMF WEO.
+- New slides: 17 India inflation risks (WPI, CPI breadth, values read from PricePulse India images, approximate), 28 forward premia backstory, 29 credit-deposit gap and LCR concerns, 31 Thank you. Liquidity (27) -> premia (28) -> CD growth (29).
+- Outline on slide 2 uses slide numbers: Macro 3-9, Fed/RBI 10-17, Equities 18-23, Bonds 24-25, Rupee 26-29, Outlook 30.
