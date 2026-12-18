@@ -189,16 +189,16 @@ chart(s,T.COLUMN_CLUSTERED,['US','Euro area','China','India'],{'Nov 2025':[2.7,2
 kpi(s,0.5,5.4,2.95,0.9,'+41%','Brent, 2026 year to date',RUST,'!'); kpi(s,3.55,5.4,2.95,0.9,'$138','peak on 7 April',GOLD,'$'); kpi(s,6.6,5.4,3.1,0.9,'PPI +5.3%','China factory-gate prices, Nov',TEAL,'¥'); kpi(s,9.8,5.4,3.03,0.9,'+5.5pp','India CPI change in a year',BLUE,'₹')
 # ---------- 5 US
 s=slide(0,'US: growth re-accelerated to 4.3% in Q3, but inflation of 3.7% and a stalling labour market (payrolls -6k) leave the Fed little room','Left: real GDP growth, last eight quarters (q/q annualised). Right: what supports and what strains the US economy.','BEA (GDP, 2nd estimate 25 Nov 2026); BLS (CPI, payrolls); BEA (PCE).','With inflation above 3.5% and growth strong, the Fed chose to hike: see the Fed section.')
-chart(s,T.COLUMN_CLUSTERED,Q8,{'US real GDP, % q/q annualised':[2.4,-0.6,3.8,4.4,0.5,2.5,2.2,4.3]},0.5,1.85,6.7,3.2,'US real GDP growth, % q/q annualised',lbl=True,cols=[BLUE])
+chart(s,T.COLUMN_CLUSTERED,Q8,{'US real GDP, % q/q annualised':[2.4,0.1,3.8,4.4,0.5,2.5,2.2,4.3]},0.5,1.85,6.7,3.2,'US real GDP growth, % q/q annualised',lbl=True,cols=[BLUE])
 kpi(s,0.5,5.2,1.55,1.1,'3.7%','CPI, Nov',RED,'%'); kpi(s,2.1,5.2,1.55,1.1,'3.8%','PCE, Oct',RUST,'%'); kpi(s,3.7,5.2,1.7,1.1,'-6k','payrolls, Nov',RED,'-'); kpi(s,5.45,5.2,1.75,1.1,'4.0%','unemployment',GOLD,'U')
 bul(s,7.4,1.85,5.43,2.1,'Supports',['Q3 GDP +4.3% annualised; y/y +2.1%','AI-related investment and services demand','Equities near highs: S&P 500 +22% in two years'],GREEN,11.5,'+')
 bul(s,7.4,4.05,5.43,2.25,'Strains',['Inflation well above 2%; PCE 3.8%','Payrolls -6k in Nov, unemployment 4.0%: hiring has stalled','Composite PMI 51.3 (Dec flash), down from 58.4 in Sep','10-year yield 4.99%, 30-year 5.37%'],RED,11.5,'-')
 # ---------- 6 EZ
-s=slide(0,'Euro area: slow growth (+0.4% q/q), energy-led inflation of 3.7%, a third ECB hike and France as the fiscal weak spot','Top: growth, what drives inflation, and the France-Germany spread. Below: the dashboard.','Eurostat (GDP 7 Dec, HICP flash Nov); S&P Global flash PMI (16 Dec); ECB; Reuters poll (9 Dec); OECD Dec 2026; CNBC and Admiral Markets for France.','Euro area and US face the same oil shock; China does not: next, China.')
-chart(s,T.COLUMN_CLUSTERED,['Q1-25','Q2-25','Q3-25','Q4-25','Q1-26','Q2-26','Q3-26'],{'Euro area real GDP, % q/q':[0.6,0.1,0.3,0.2,0.0,0.6,0.4]},0.5,1.85,4.1,2.85,'Real GDP growth, % q/q',lbl=True,cols=[TEAL])
+s=slide(0,'Euro area: slow growth (+0.4% q/q), energy-led inflation of 3.7%, a third ECB hike to 2.75% and France as the fiscal weak spot','Top: growth, what drives inflation, and the France-Germany spread. Below: the dashboard.','Eurostat (GDP 7 Dec, HICP flash Nov); S&P Global flash PMI (16 Dec); ECB; Reuters poll (9 Dec); OECD Dec 2026; CNBC and Admiral Markets for France.','Euro area and US face the same oil shock; China does not: next, China.')
+chart(s,T.COLUMN_CLUSTERED,Q8,{'Euro area real GDP, % q/q':[0.3,0.5,0.0,0.3,0.2,0.0,0.6,0.4]},0.5,1.85,4.1,2.85,'Real GDP growth, % q/q',lbl=True,cols=[TEAL])
 chart(s,T.COLUMN_CLUSTERED,['Energy','Services','Food, alcohol, tobacco','Non-energy goods'],{'HICP, % y/y (Nov)':[18.1,3.1,1.7,1.1]},4.7,1.85,4.1,2.85,'HICP components, Nov 2026, % y/y',lbl=True,cols=[RUST],ymin=0)
 chart(s,T.COLUMN_CLUSTERED,['Jan','23 Oct','6 Nov','Early Dec'],{'France-Germany 10Y spread (bp)':[56,176,154,125]},8.9,1.85,3.93,2.85,'France-Germany 10Y spread (bp)',lbl=True,fmt='0',cols=[PURP],ymin=0)
-for i,(v,l,c_,sy) in enumerate([('3.7% / 2.4%','HICP / core, Nov',RED,'%'),('6.6%','unemployment, Oct',GOLD,'U'),('51.3','composite PMI, Dec flash (services 50.9, mfg 52.1)',BLUE,'#'),('2.50%','ECB deposit; 2.75% expected 17 Dec',TEAL,'€'),('5.4% / 119%','France deficit 2026 / debt',PURP,'!'),('1.0 / 1.1%','OECD growth 2026 / 2027',GREEN,'+')]):
+for i,(v,l,c_,sy) in enumerate([('3.7% / 2.4%','HICP / core, Nov',RED,'%'),('6.6%','unemployment, Oct',GOLD,'U'),('51.3','composite PMI, Dec flash (services 50.9, mfg 52.1)',BLUE,'#'),('2.75%','ECB deposit after 17 Dec hike; one more expected by mid-2027',TEAL,'€'),('5.4% / 119%','France deficit 2026 / debt',PURP,'!'),('1.0 / 1.1%','OECD growth 2026 / 2027',GREEN,'+')]):
     kpi(s,0.5+(i%3)*4.14,4.85+(i//3)*0.78,4.0,0.72,v,l,c_,sy)
 # ---------- 7 China
 s=slide(0,'China: exports and chips hold growth near 4.5%, but the housing slump, weak consumption and 17% youth joblessness keep domestic demand soft','Left to right: growth, the producer-consumer price gap, and youth unemployment (16-24, excluding students). Below: the structural drags.','NBS (GDP Q3 2026, CPI/PPI Nov 2026, youth unemployment Jun-Oct 2026); customs data via press reports; IMF.','China exports disinflation to the world while India and the US import oil inflation; now the home economy: India.')
@@ -219,7 +219,7 @@ G=(GREEN);Rr=(RED);Y=GOLD
 rows=[['Measure','United States','Euro area','China','India'],
 ['Real GDP, Q3 2026 y/y',('2.1%',Y),('1.3%',Rr),('4.5%',G),('7.9%',G)],
 ['Headline inflation, Nov 2026',('3.7%',Rr),('3.7%',Rr),('0.6%',G),('6.2%',Rr)],
-['Policy rate',('4.25% (upper)',Y),('2.50% (2.75% expected 17 Dec)',G),('n/a',GREY),('6.00%',Rr)],
+['Policy rate',('4.25% (upper)',Y),('2.75% (hiked 17 Dec)',G),('n/a',GREY),('6.00%',Rr)],
 ['10-year government yield',('4.99%',Rr),('3.1%*',G),('n/a',GREY),('7.25%',Rr)],
 ['Equity index, 2-year return',('+22% (S&P 500)',G),('+25% (Stoxx 600)',G),('+1.5% (CSI 300)',Rr),('+8.5% (Nifty 50)',Y)],
 ['Unemployment',('4.0% (Nov)',Y),('6.6% (Oct)',Rr),('n/a',GREY),('4.9% (Oct)',G)],
@@ -265,11 +265,11 @@ for i,(d,t,cc) in enumerate(nodes):
     txt(s,x,1.9,2.7,0.45,d,14,True,cc,PP_ALIGN.CENTER); b=box(s,x,3.05,2.85,1.9,LG); txt(s,x+0.1,3.12,2.65,1.75,t,12.5,False,GREY)
 kpi(s,0.5,5.15,3.9,1.1,'37%','CPI items above 4% (Aug) vs 20% in March',RED,'%'); kpi(s,4.55,5.15,3.9,1.1,'+75bp','Oct and Dec hikes combined',RUST,'+'); kpi(s,8.6,5.15,4.23,1.1,'Data-led','Governor on size and length of cycle',BLUE,'?')
 # ---------- 16 RBI outlook
-s=slide(2,'Next six months: one more 25bp hike in February is possible, then a long hold; the repo-CPI gap decides it','Left: policy repo vs RBI inflation projection. Right: meetings and drivers.','RBI projections (4 Dec 2026); MPC calendar; presenter scenario (Feb hike) is illustrative, not a forecast by the RBI.','Policy tightening has coincided with a strong AI-led equity cycle: see how global equities behaved.')
-chart(s,T.LINE,['Dec-26','Q4 FY27 (Jan-Mar)','Q1 FY28 (Apr-Jun)','Q2 FY28 (Jul-Sep)'],{'RBI repo (scenario hold at 6.25%)':[6.00,6.25,6.25,6.25],'RBI CPI projection (%)':[6.3,6.1,5.8,5.3]},0.5,1.85,6.2,3.5,'Repo (scenario) vs RBI CPI projection (%)',fmt='0.0',cols=[RUST,PURP],ymin=4,ymax=7)
+s=slide(2,'Next six months: another 25 to 50bp of RBI tightening is expected, then a long hold; the repo-CPI gap decides it','Left: policy repo vs RBI inflation projection. Right: meetings and drivers.','RBI projections (4 Dec 2026); MPC calendar; expected 25-50bp of further hikes is a presenter view, not an RBI forecast.','Policy tightening has coincided with a strong AI-led equity cycle: see how global equities behaved.')
+chart(s,T.LINE,['Dec-26','Q4 FY27 (Jan-Mar)','Q1 FY28 (Apr-Jun)','Q2 FY28 (Jul-Sep)'],{'Repo, +25bp scenario':[6.00,6.25,6.25,6.25],'Repo, +50bp scenario':[6.00,6.50,6.50,6.50],'RBI CPI projection (%)':[6.3,6.1,5.8,5.3]},0.5,1.85,6.2,3.5,'Repo scenarios vs RBI CPI projection (%)',fmt='0.00',cols=[RUST,GOLD,PURP],ymin=4,ymax=7)
 flow(s,6.9,1.95,5.93,0.8,['3-5 Feb MPC','Apr MPC','Jun MPC'],[BLUE,TEAL,PURP],12)
 bul(s,6.9,2.9,5.93,2.45,'Drivers',['Real policy rate: repo 6.00 less CPI 6.2 is about zero, so room remains','CPI projected above 5.5% till Q1 FY28','Oil and rupee: RBI keeps conditions orderly and curbs excessive volatility','Credit growth at 20% vs deposits at 17%'],NAVY,11.5,'#')
-kpi(s,0.5,5.5,4.0,0.8,'Feb hike','Presenter base case (illustrative)',RUST,'!'); kpi(s,4.6,5.5,4.0,0.8,'No cuts before late 2027','Governor: cuts are off the table',BLUE,'x'); kpi(s,8.7,5.5,4.13,0.8,'GDP 7.5% FY27','RBI projection',GREEN,'+')
+kpi(s,0.5,5.5,4.0,0.8,'+25 to 50bp','Expected further hikes, next 6 months',RUST,'!'); kpi(s,4.6,5.5,4.0,0.8,'No cuts before late 2027','Governor: cuts are off the table',BLUE,'x'); kpi(s,8.7,5.5,4.13,0.8,'GDP 7.5% FY27','RBI projection',GREEN,'+')
 # ---------- 17 indices
 s=slide(3,'Two years of AI-led gains: semiconductors doubled and US indices rose 22-30%, while India and China lagged','Month-end index levels rebased to 100 at 31 Dec 2024.','Bloomberg; last point 17 Dec 2026.','The leaders behind the semiconductor line are the AI winners: next, their numbers.',tr='push')
 chart(s,T.LINE,mo(ix.index),{'S&P 500':ix.iloc[:,0].round(1),'Nasdaq 100':ix.iloc[:,1].round(1),'SOX (semiconductors)':ix.iloc[:,2].round(1),'Stoxx 600':ix.iloc[:,3].round(1),'CSI 300':ix.iloc[:,4].round(1),'Nifty 50':ix.iloc[:,5].round(1)},0.5,1.85,8.6,4.45,'Equity indices, 31 Dec 2024 = 100',fmt='0')
@@ -347,16 +347,16 @@ chart(s,T.LINE,[x[0].strftime('%b-%y') for x in cdr],{'Credit y/y (%)':[x[2]*100
 flow(s,0.5,4.95,12.33,0.7,['6M premium to 5.85% (26 Nov)','Swapping USD into INR looks costly','Banks and corporates raise rupees, swap into USD','Rupee liquidity drains: deficit Rs 2.9 lakh cr','Credit 20% vs deposits 17%'],[RUST,GOLD,PURP,BLUE,TEAL],10)
 kpi(s,0.5,5.75,2.95,0.6,'4.74%','6M premium, 18 Dec',RUST); kpi(s,3.55,5.75,2.95,0.6,'4.19%','1Y premium',BLUE); kpi(s,6.6,5.75,2.95,0.6,'82.4%','credit-deposit ratio',GOLD); kpi(s,9.65,5.75,3.18,0.6,'+3pp','credit-deposit growth gap',TEAL)
 # ---------- 28 projections
-s=slide(7,'Outlook for the first half of 2027: policy rates peak, growth diverges, the rupee drifts weaker as forwards imply','Projections combine official forecasts, market pricing and a presenter scenario (marked). Not investment advice.','IMF WEO Oct 2026 (growth 2026/27); CME FedWatch; RBI (4 Dec 2026); Bloomberg forwards (implied 6M/1Y = spot x (1 + premium)); JPMorgan target (earlier outlook).','',tr='split')
-chart(s,T.LINE,['Oct-26','Dec-26','Jan-27','Mar-27','Jun-27'],{'Fed upper bound: actual and market-implied':[4.0,4.25,4.5,4.5,4.5],'RBI repo: actual and scenario':[5.5,6.0,6.0,6.25,6.25]},0.5,1.85,4.15,2.85,'Policy rates: actual to Dec, then projection (%)',fmt='0.00',cols=[BLUE,RUST],ymin=3.5,ymax=6.5)
+s=slide(7,'Outlook for the first half of 2027: policy rates peak, growth diverges, the rupee drifts weaker as forwards imply','Projections combine official forecasts, market pricing and a presenter scenario (marked). Not investment advice.','IMF WEO Oct 2026 (growth 2026/27); CME FedWatch; RBI (4 Dec 2026); Bloomberg forwards (implied 6M/1Y = spot x (1 + premium)); JPMorgan end-2027 target.','',tr='split')
+chart(s,T.LINE,['Oct-26','Dec-26','Jan-27','Mar-27','Jun-27'],{'Fed upper bound: actual and market-implied':[4.0,4.25,4.5,4.5,4.5],'RBI repo: actual and mid-point scenario':[5.5,6.0,6.0,6.25,6.375]},0.5,1.85,4.15,2.85,'Policy rates: actual to Dec, then projection (%)',fmt='0.00',cols=[BLUE,RUST],ymin=3.5,ymax=6.5)
 chart(s,T.COLUMN_CLUSTERED,['US','Euro area','China','India'],{'2026':[2.3,1.1,4.5,7.0],'2027':[2.3,1.2,4.0,7.0]},4.75,1.85,4.15,2.85,'Real GDP growth, IMF projections (%)',fmt='0.0',lbl=True,cols=[MG,NAVY],ymin=0)
 chart(s,T.COLUMN_CLUSTERED,['Spot, 18 Dec','6M forward','1Y forward'],{'USD/INR':[92.27,round(92.27*(1+0.0474/2),2),round(92.27*(1+0.0419),2)]},8.99,1.85,3.84,2.85,'USD/INR: spot and market-implied forwards',fmt='0.0',lbl=True,cols=[RUST],ymin=88,ymax=98)
 rows=[['Indicator','Now','View to mid-2027','Basis'],
 ['Fed funds, upper bound','4.25%',('4.50% by Jan; 4.75% by Nov-27',BLUE),'CME FedWatch, dots (median 4.6%)'],
-['RBI repo','6.00%',('6.00-6.25%',RUST),'Presenter scenario (Feb hike); RBI data-led'],
+['RBI repo','6.00%',('6.25-6.50%',RUST),'Expected +25 to 50bp over 6 months; RBI data-led'],
 ['India CPI','6.2% (Nov)',('5.8% in Q1 FY28',PURP),'RBI projection, 4 Dec 2026'],
 ['India GDP growth','7.9% (Q3)',('7.2% in Q1 FY28',TEAL),'RBI projection, 4 Dec 2026'],
 ['USD/INR','92.27',('94.5 (6M); 96.1 (1Y) implied',GOLD),'Forward premia; not a forecast'],
-['Nifty 50','25,758',('29,000 end-2027 (+13%)',NAVY),'JPMorgan target (earlier outlook)']]
+['Nifty 50','25,758',('29,000 end-2027 (+13%)',NAVY),'JPMorgan end-2027 target']]
 table(s,0.5,4.8,12.33,rows,[2.4,1.5,4.0,4.43],10.5,0.3)
 P.save('/home/claude/out/US_EZ_China_India_Economy_Markets_Dec2026_v2.pptx'); print(NUM[0])

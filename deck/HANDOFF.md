@@ -21,3 +21,11 @@ Fed: hikes 16 Sep (3.75-4.00) and 9 Dec (4.00-4.25, 12-0); Warsh chair, no dot, 
 4. Render-check, verify numbers, deliver via SendUserFile.
 
 Slide outline: 1 title/agenda; 2 GDP bubble; 3 oil shock; 4-7 US/EZ/China/India +/-; 8-10 Fed; 11-14 RBI; 15-17 markets/AI; 18-21 India equity/FPI/PE; 22-23 debt; 24-27 FX/FCNR/forwards/credit-deposit; 28 so-what.
+
+
+## Update 18 Dec 12:25 (user inputs, for next agent)
+- ECB hiked 25bp on 17 Dec to 2.75% deposit rate; one more hike expected in next 6 months (3.00%).
+- RBI expected to hike again by 25 or 50bp over next 6 months (slides 16, 28 show both scenarios; replaced "Feb hike" wording).
+- MPC scores: Fed scores are latest. India: Dec 2026 minutes not yet released/uploaded; user will upload. Then re-score all MPC members (Oct, Dec) on the 1-5 scale and update slides 12/14/15/16 and xlsx.
+- GDP fixes from user: US Q4-24 2.6% y/y, 2.4% q/q annualised; Q1-25 2.3% y/y, 0.1% q/q annualised. Euro area q/q (y/y): Q4-24 0.3 (1.6), Q1-25 0.5 (1.6), Q2-25 0.0 (1.4). Euro Q3-25 onward: 0.3, 0.2, 0.0, 0.6, 0.4 (Eurostat 7 Dec vintage).
+- Slide 7 China now has youth unemployment chart (NBS 16-24 ex students: Jun 14.9, Jul 17.9, Aug 18.9, Sep 18.0, Oct 17.2) plus housing/consumption KPIs.

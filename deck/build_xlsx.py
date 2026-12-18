@@ -106,8 +106,8 @@ def bar(name,cats,series,note,title,kind='bar',fmt='0.0',pos='G2'):
     ch.add_data(Reference(ws,min_col=2,max_col=len(series)+1,min_row=1,max_row=len(cats)+1),titles_from_data=True); ch.set_categories(Reference(ws,min_col=1,min_row=2,max_row=len(cats)+1))
     ws.add_chart(ch,pos)
 Q8=['Q4-24','Q1-25','Q2-25','Q3-25','Q4-25','Q1-26','Q2-26','Q3-26']
-bar('11_US_GDP',Q8,{'US real GDP % q/q annualised':[2.4,-0.6,3.8,4.4,0.5,2.5,2.2,4.3]},'BEA. Q4-24 and Q1-25 from earlier BEA releases.','US real GDP growth')
-bar('12_EZ_GDP',Q8[1:],{'Euro area real GDP % q/q':[0.6,0.1,0.3,0.2,0.0,0.6,0.4]},'Eurostat.','Euro area real GDP growth')
+bar('11_US_GDP',Q8,{'US real GDP % q/q annualised':[2.4,0.1,3.8,4.4,0.5,2.5,2.2,4.3]},'BEA. Q4-24 2.4 (2.6% y/y), Q1-25 0.1 (2.3% y/y) per user.','US real GDP growth')
+bar('12_EZ_GDP',Q8,{'Euro area real GDP % q/q':[0.3,0.5,0.0,0.3,0.2,0.0,0.6,0.4]},'Eurostat; Q4-24 to Q2-25 per user (y/y 1.6, 1.6, 1.4); Q3-25 onward Eurostat 7 Dec 2026 vintage.','Euro area real GDP growth')
 bar('13_China_GDP',Q8,{'China real GDP % y/y':[5.4,5.4,5.2,4.8,4.5,5.0,4.3,4.5]},'NBS.','China real GDP growth')
 bar('14_India_GDP',Q8,{'India real GDP % y/y':[7.4,None,None,8.4,8.0,7.8,7.8,7.9]},'MoSPI new 2022-23 base series, calendar quarters; Q1-25, Q2-25 not collected.','India real GDP growth')
 bar('15_Common_qtr',['US','Euro area','China','India'],{'Q3 2026 % y/y':[2.1,1.3,4.5,7.9]},'US per Eurostat comparison; EZ Eurostat; China NBS; India MoSPI (Jul-Sep 2026).','Latest common quarter')
@@ -120,5 +120,6 @@ bar('20_Fed_dots_odds',['2026','2027','2028','2029','Longer run'],{'Median dot %
 bar('21_RBI_CPI_proj',['FY27','Q3 FY27','Q4 FY27','Q1 FY28','Q2 FY28'],{'RBI CPI projection %':[5.3,6.3,6.1,5.8,5.3]},'RBI 4 Dec 2026.','RBI CPI projection')
 bar('22_Outlook_growth',['US','Euro area','China','India'],{'2026':[2.3,1.1,4.5,7.0],'2027':[2.3,1.2,4.0,7.0]},'IMF WEO Oct 2026. Implied USD/INR: spot 92.27, 6M 94.46, 1Y 96.13 (spot x (1+premium)).','IMF growth')
 bar('23_China_youth_unemp',['Jun-26','Jul-26','Aug-26','Sep-26','Oct-26'],{'Youth unemployment 16-24 %':[14.9,17.9,18.9,18.0,17.2]},'NBS via press (excl. students). Overall urban rate 5.1% Oct.','China youth unemployment')
+bar('24_RBI_scenarios',['Dec-26','Q4 FY27','Q1 FY28','Q2 FY28'],{'Repo +25bp':[6.0,6.25,6.25,6.25],'Repo +50bp':[6.0,6.5,6.5,6.5],'RBI CPI projection %':[6.3,6.1,5.8,5.3]},'Presenter scenarios: RBI expected to hike a further 25-50bp in next 6 months (user view 18 Dec 2026). CPI: RBI 4 Dec.','RBI repo scenarios')
 wb.save(OUT); print('ok2')
 
