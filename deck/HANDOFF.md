@@ -29,3 +29,5 @@ Slide outline: 1 title/agenda; 2 GDP bubble; 3 oil shock; 4-7 US/EZ/China/India 
 - MPC scores: Fed scores are latest. India: Dec 2026 minutes not yet released/uploaded; user will upload. Then re-score all MPC members (Oct, Dec) on the 1-5 scale and update slides 12/14/15/16 and xlsx.
 - GDP fixes from user: US Q4-24 2.6% y/y, 2.4% q/q annualised; Q1-25 2.3% y/y, 0.1% q/q annualised. Euro area q/q (y/y): Q4-24 0.3 (1.6), Q1-25 0.5 (1.6), Q2-25 0.0 (1.4). Euro Q3-25 onward: 0.3, 0.2, 0.0, 0.6, 0.4 (Eurostat 7 Dec vintage).
 - Slide 7 China now has youth unemployment chart (NBS 16-24 ex students: Jun 14.9, Jul 17.9, Aug 18.9, Sep 18.0, Oct 17.2) plus housing/consumption KPIs.
+
+- Convention (user, 18 Dec): use Indian FY and quarters everywhere (Q1 = Apr-Jun, Q3 FY27 = Oct-Dec 2026). Charts for US/EZ/China/India growth relabelled Q3 FY25..Q2 FY27 (calendar Q4-24..Q3-26). Any new slide must follow this; state calendar months when ambiguous.

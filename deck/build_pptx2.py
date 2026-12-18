@@ -147,7 +147,7 @@ dfl=pd.DataFrame({'d':[pd.to_datetime(x['as_on']) for x in L],'v':[-x['net_liqui
 a=pd.read_csv(S+'nsdl_fpi_auc_totals.csv')
 cdw=openpyxl.load_workbook('/home/claude/out/Macro_Deck_Chart_Data.xlsx',data_only=True)['7_Credit_deposit']
 cdr=[(c[0].value,c[3].value,c[4].value) for c in cdw.iter_rows(min_row=29) if c[3].value is not None][::2]
-Q8=['Q4-24','Q1-25','Q2-25','Q3-25','Q4-25','Q1-26','Q2-26','Q3-26']
+Q8=['Q3 FY25','Q4 FY25','Q1 FY26','Q2 FY26','Q3 FY26','Q4 FY26','Q1 FY27','Q2 FY27']
 # ---------- 1 title
 s=P.slides.add_slide(BL); NUM[0]+=1
 bg=box(s,0,0,13.333,7.5,NAVY,shape=M.RECTANGLE); box(s,0.8,3.55,2.2,0.05,GOLD,shape=M.RECTANGLE)
@@ -169,7 +169,7 @@ for i,(v,l) in enumerate(facts):
 bul(s,0.5,4.6,6.05,1.7,'How to read the next 26 slides',['Macro first: four economies, one shock, four different inflation outcomes','Then the two central banks that reacted to it','Then what markets did: equities, bonds, rupee, liquidity'],NAVY,11.5,'?')
 bul(s,6.78,4.6,6.05,1.7,'The thread that links them',['Oil lifts prices; hikes follow','Higher US yields and the AI trade pulled money from India','Costly forwards and tight liquidity now shape credit'],RUST,11.5,'!')
 # ---------- 3 GDP size vs growth
-s=slide(0,'India is the fastest-growing of the four, but only a fifth of the US economy; the euro area is bigger than India by 4x','Left: size vs 2026 growth. Right: the latest common quarter (Jul-Sep 2026, y/y), where all four have reported.','IMF WEO Oct 2026 (US, China, India nominal GDP; growth); World Bank (euro area GDP 2025, $18.0tn); BEA/Eurostat, NBS, MoSPI for Q3 2026.','Growth gap is widest in India (7.9%) vs US (2.1%) and euro area (1.3%): the next slide shows what the oil shock did to prices.')
+s=slide(0,'India is the fastest-growing of the four, but only a fifth of the US economy; the euro area is bigger than India by 4x','Left: size vs 2026 growth. Right: the latest common quarter (Q2 FY27, Jul-Sep 2026, y/y), where all four have reported.','IMF WEO Oct 2026 (US, China, India nominal GDP; growth); World Bank (euro area GDP 2025, $18.0tn); BEA/Eurostat, NBS, MoSPI for Q3 2026.','Growth gap is widest in India (7.9%) vs US (2.1%) and euro area (1.3%): the next slide shows what the oil shock did to prices.')
 bd=BubbleChartData()
 for n,xv,yv,z in [('US',32642,2.3,32642),('China',21546,4.5,21546),('Euro area',18010,1.1,18010),('India',4060,7.0,4060)]:
     bd.add_series(n).add_data_point(xv,yv,z)
@@ -180,7 +180,7 @@ for i,se in enumerate(ch.plots[0].series): se.format.fill.solid(); se.format.fil
 ch.value_axis.minimum_scale=0; ch.value_axis.maximum_scale=9; ch.category_axis.minimum_scale=0; ch.category_axis.maximum_scale=40000
 ch.value_axis.major_gridlines.format.line.color.rgb=MG
 pl=ch.plots[0]; pl.has_data_labels=True; pl.data_labels.show_series_name=True; pl.data_labels.show_value=False; pl.data_labels.font.size=Pt(10); pl.data_labels.font.bold=True
-chart(s,T.COLUMN_CLUSTERED,['US','Euro area','China','India'],{'Real GDP, % y/y, Q3 2026':[2.1,1.3,4.5,7.9]},7.2,1.85,3.3,4.45,'Latest common quarter: Q3 2026, % y/y',lbl=True,cols=[NAVY])
+chart(s,T.COLUMN_CLUSTERED,['US','Euro area','China','India'],{'Real GDP, % y/y, Q2 FY27':[2.1,1.3,4.5,7.9]},7.2,1.85,3.3,4.45,'Latest common quarter: Q2 FY27, % y/y',lbl=True,cols=[NAVY])
 kpi(s,10.65,1.9,2.18,0.95,'$32.6tn','US, 2026 nominal',BLUE,'$'); kpi(s,10.65,2.95,2.18,0.95,'$21.5tn','China',RUST,'¥'); kpi(s,10.65,4.0,2.18,0.95,'$18.0tn','Euro area (2025)',TEAL,'€'); kpi(s,10.65,5.05,2.18,0.95,'$4.1tn','India, growth 7.0%',GOLD,'₹')
 # ---------- 4 oil -> inflation
 s=slide(0,'The oil shock hit prices unevenly: India and the euro area saw the biggest jumps, China almost none at consumer level','Left: Brent path in 2026. Right: headline consumer inflation, November 2025 vs November 2026.','Brent: market data as compiled for earlier outlook; CPI: BLS, Eurostat, NBS, MoSPI (Nov-25 from official releases); China PPI: NBS.','Higher prices forced central banks to act: the Fed first, then the RBI.')
@@ -188,36 +188,36 @@ chart(s,T.COLUMN_CLUSTERED,['1 Jan','27 Feb','7 Apr','early Jul','Oct','16 Dec']
 chart(s,T.COLUMN_CLUSTERED,['US','Euro area','China','India'],{'Nov 2025':[2.7,2.2,0.7,0.7],'Nov 2026':[3.7,3.7,0.6,6.2]},5.9,1.85,6.9,3.4,'Headline CPI inflation, % y/y',lbl=True,cols=[MG,RED])
 kpi(s,0.5,5.4,2.95,0.9,'+41%','Brent, 2026 year to date',RUST,'!'); kpi(s,3.55,5.4,2.95,0.9,'$138','peak on 7 April',GOLD,'$'); kpi(s,6.6,5.4,3.1,0.9,'PPI +5.3%','China factory-gate prices, Nov',TEAL,'¥'); kpi(s,9.8,5.4,3.03,0.9,'+5.5pp','India CPI change in a year',BLUE,'₹')
 # ---------- 5 US
-s=slide(0,'US: growth re-accelerated to 4.3% in Q3, but inflation of 3.7% and a stalling labour market (payrolls -6k) leave the Fed little room','Left: real GDP growth, last eight quarters (q/q annualised). Right: what supports and what strains the US economy.','BEA (GDP, 2nd estimate 25 Nov 2026); BLS (CPI, payrolls); BEA (PCE).','With inflation above 3.5% and growth strong, the Fed chose to hike: see the Fed section.')
+s=slide(0,'US: growth re-accelerated to 4.3% in Q2 FY27, but inflation of 3.7% and a stalling labour market (payrolls -6k) leave the Fed little room','Left: real GDP growth, last eight quarters, Indian FY basis (Q1 = Apr-Jun), q/q annualised. Right: what supports and what strains the US economy.','BEA (GDP, 2nd estimate 25 Nov 2026); BLS (CPI, payrolls); BEA (PCE).','With inflation above 3.5% and growth strong, the Fed chose to hike: see the Fed section.')
 chart(s,T.COLUMN_CLUSTERED,Q8,{'US real GDP, % q/q annualised':[2.4,0.1,3.8,4.4,0.5,2.5,2.2,4.3]},0.5,1.85,6.7,3.2,'US real GDP growth, % q/q annualised',lbl=True,cols=[BLUE])
 kpi(s,0.5,5.2,1.55,1.1,'3.7%','CPI, Nov',RED,'%'); kpi(s,2.1,5.2,1.55,1.1,'3.8%','PCE, Oct',RUST,'%'); kpi(s,3.7,5.2,1.7,1.1,'-6k','payrolls, Nov',RED,'-'); kpi(s,5.45,5.2,1.75,1.1,'4.0%','unemployment',GOLD,'U')
-bul(s,7.4,1.85,5.43,2.1,'Supports',['Q3 GDP +4.3% annualised; y/y +2.1%','AI-related investment and services demand','Equities near highs: S&P 500 +22% in two years'],GREEN,11.5,'+')
+bul(s,7.4,1.85,5.43,2.1,'Supports',['Q2 FY27 GDP +4.3% annualised; y/y +2.1%','AI-related investment and services demand','Equities near highs: S&P 500 +22% in two years'],GREEN,11.5,'+')
 bul(s,7.4,4.05,5.43,2.25,'Strains',['Inflation well above 2%; PCE 3.8%','Payrolls -6k in Nov, unemployment 4.0%: hiring has stalled','Composite PMI 51.3 (Dec flash), down from 58.4 in Sep','10-year yield 4.99%, 30-year 5.37%'],RED,11.5,'-')
 # ---------- 6 EZ
-s=slide(0,'Euro area: slow growth (+0.4% q/q), energy-led inflation of 3.7%, a third ECB hike to 2.75% and France as the fiscal weak spot','Top: growth, what drives inflation, and the France-Germany spread. Below: the dashboard.','Eurostat (GDP 7 Dec, HICP flash Nov); S&P Global flash PMI (16 Dec); ECB; Reuters poll (9 Dec); OECD Dec 2026; CNBC and Admiral Markets for France.','Euro area and US face the same oil shock; China does not: next, China.')
+s=slide(0,'Euro area: slow growth (+0.4% q/q), energy-led inflation of 3.7%, a third ECB hike to 2.75% and France as the fiscal weak spot','Top: growth (Indian FY quarters, Q1 = Apr-Jun), what drives inflation, and the France-Germany spread. Below: the dashboard.','Eurostat (GDP 7 Dec, HICP flash Nov); S&P Global flash PMI (16 Dec); ECB; Reuters poll (9 Dec); OECD Dec 2026; CNBC and Admiral Markets for France.','Euro area and US face the same oil shock; China does not: next, China.')
 chart(s,T.COLUMN_CLUSTERED,Q8,{'Euro area real GDP, % q/q':[0.3,0.5,0.0,0.3,0.2,0.0,0.6,0.4]},0.5,1.85,4.1,2.85,'Real GDP growth, % q/q',lbl=True,cols=[TEAL])
 chart(s,T.COLUMN_CLUSTERED,['Energy','Services','Food, alcohol, tobacco','Non-energy goods'],{'HICP, % y/y (Nov)':[18.1,3.1,1.7,1.1]},4.7,1.85,4.1,2.85,'HICP components, Nov 2026, % y/y',lbl=True,cols=[RUST],ymin=0)
 chart(s,T.COLUMN_CLUSTERED,['Jan','23 Oct','6 Nov','Early Dec'],{'France-Germany 10Y spread (bp)':[56,176,154,125]},8.9,1.85,3.93,2.85,'France-Germany 10Y spread (bp)',lbl=True,fmt='0',cols=[PURP],ymin=0)
 for i,(v,l,c_,sy) in enumerate([('3.7% / 2.4%','HICP / core, Nov',RED,'%'),('6.6%','unemployment, Oct',GOLD,'U'),('51.3','composite PMI, Dec flash (services 50.9, mfg 52.1)',BLUE,'#'),('2.75%','ECB deposit after 17 Dec hike; one more expected by mid-2027',TEAL,'€'),('5.4% / 119%','France deficit 2026 / debt',PURP,'!'),('1.0 / 1.1%','OECD growth 2026 / 2027',GREEN,'+')]):
     kpi(s,0.5+(i%3)*4.14,4.85+(i//3)*0.78,4.0,0.72,v,l,c_,sy)
 # ---------- 7 China
-s=slide(0,'China: exports and chips hold growth near 4.5%, but the housing slump, weak consumption and 17% youth joblessness keep domestic demand soft','Left to right: growth, the producer-consumer price gap, and youth unemployment (16-24, excluding students). Below: the structural drags.','NBS (GDP Q3 2026, CPI/PPI Nov 2026, youth unemployment Jun-Oct 2026); customs data via press reports; IMF.','China exports disinflation to the world while India and the US import oil inflation; now the home economy: India.')
+s=slide(0,'China: exports and chips hold growth near 4.5%, but the housing slump, weak consumption and 17% youth joblessness keep domestic demand soft','Left to right: growth (Indian FY quarters), the producer-consumer price gap, and youth unemployment (16-24, excluding students). Below: the structural drags.','NBS (GDP Q2 FY27, CPI/PPI Nov 2026, youth unemployment Jun-Oct 2026); customs data via press reports; IMF.','China exports disinflation to the world while India and the US import oil inflation; now the home economy: India.')
 chart(s,T.COLUMN_CLUSTERED,Q8,{'China real GDP, % y/y':[5.4,5.4,5.2,4.8,4.5,5.0,4.3,4.5]},0.5,1.85,4.3,2.85,'Real GDP growth, % y/y',lbl=True,cols=[RUST],ymin=0)
 chart(s,T.COLUMN_CLUSTERED,['PPI Oct','PPI Nov','CPI Oct','CPI Nov','Core CPI Nov'],{'% y/y':[5.7,5.3,0.7,0.6,0.8]},4.9,1.85,4.0,2.85,'Producer vs consumer prices, % y/y',lbl=True,cols=[TEAL],ymin=0)
 chart(s,T.COLUMN_CLUSTERED,['Jun','Jul','Aug','Sep','Oct'],{'Youth unemployment, %':[14.9,17.9,18.9,18.0,17.2]},9.0,1.85,3.83,2.85,'Youth unemployment (16-24), %',lbl=True,cols=[PURP],ymin=0)
-for i,(v,l,c_,sy) in enumerate([('-20.6%','property investment, Jan-Sep (housing slump)',RED,'-'),('-7.2%','fixed-asset investment, Jan-Sep',RED,'-'),('Weak','consumption; IMF urges fiscal support',GOLD,'!'),('17.2%','youth unemployment, Oct (18.9% Aug peak)',PURP,'U'),('$938bn','trade surplus Jan-Sep; net exports 39% of Q3 growth',GREEN,'$'),('-21%','CSI 300 from 22 Jun peak',RUST,'v')]):
+for i,(v,l,c_,sy) in enumerate([('-20.6%','property investment, Jan-Sep (housing slump)',RED,'-'),('-7.2%','fixed-asset investment, Jan-Sep',RED,'-'),('Weak','consumption; IMF urges fiscal support',GOLD,'!'),('17.2%','youth unemployment, Oct (18.9% Aug peak)',PURP,'U'),('$938bn','trade surplus Jan-Sep; net exports 39% of Q2 FY27 growth',GREEN,'$'),('-21%','CSI 300 from 22 Jun peak',RUST,'v')]):
     kpi(s,0.5+(i%3)*4.14,4.85+(i//3)*0.78,4.0,0.72,v,l,c_,sy)
 # ---------- 8 India
-s=slide(0,'India: growth is steady near 8% and credit is surging, but inflation at 6.2% has pushed it out of the RBI band','Left: GDP growth y/y by calendar quarter (new 2022-23 base series; Apr-Jun and Jul-Sep 2025 not collected). Right: strengths and strains.','MoSPI (new base series, quarterly GDP to Q2 FY27); MoSPI CPI; RBI credit data; Bloomberg (Nifty).','Inflation above 6% explains the RBI turn: the RBI section follows the Fed.')
-chart(s,T.COLUMN_CLUSTERED,['Q4-24','Q1-25','Q2-25','Q3-25','Q4-25','Q1-26','Q2-26','Q3-26'],{'India real GDP, % y/y':[7.4,None,None,8.4,8.0,7.8,7.8,7.9]},0.5,1.85,6.7,3.2,'India real GDP growth, % y/y (calendar quarters)',lbl=True,cols=[GOLD],ymin=0)
+s=slide(0,'India: growth is steady near 8% and credit is surging, but inflation at 6.2% has pushed it out of the RBI band','Left: GDP growth y/y by Indian fiscal quarter (new 2022-23 base series; Q4 FY25 and Q1 FY26 not collected). Right: strengths and strains.','MoSPI (new base series, quarterly GDP to Q2 FY27); MoSPI CPI; RBI credit data; Bloomberg (Nifty).','Inflation above 6% explains the RBI turn: the RBI section follows the Fed.')
+chart(s,T.COLUMN_CLUSTERED,['Q3 FY25','Q4 FY25','Q1 FY26','Q2 FY26','Q3 FY26','Q4 FY26','Q1 FY27','Q2 FY27'],{'India real GDP, % y/y':[7.4,None,None,8.4,8.0,7.8,7.8,7.9]},0.5,1.85,6.7,3.2,'India real GDP growth, % y/y (fiscal quarters)',lbl=True,cols=[GOLD],ymin=0)
 kpi(s,0.5,5.2,1.6,1.1,'6.2%','CPI, Nov',RED,'%'); kpi(s,2.15,5.2,1.6,1.1,'9.0%','food inflation',RUST,'!'); kpi(s,3.8,5.2,1.6,1.1,'20.1%','bank credit y/y',GREEN,'₹'); kpi(s,5.45,5.2,1.75,1.1,'$49.6bn','trade deficit, Nov',GOLD,'$')
-bul(s,7.4,1.85,5.43,2.1,'Supports',['Q3 growth 7.9% y/y, FY27 RBI projection 7.5%','Q2 FY27 corporate earnings +27%','Credit growth 20%, highest in years','Composite PMI 56.3 (Nov flash): strongest of the four'],GREEN,11.5,'+')
+bul(s,7.4,1.85,5.43,2.1,'Supports',['Q2 FY27 growth 7.9% y/y, FY27 RBI projection 7.5%','Q2 FY27 corporate earnings +27%','Credit growth 20%, highest in years','Composite PMI 56.3 (Nov flash): strongest of the four'],GREEN,11.5,'+')
 bul(s,7.4,4.05,5.43,2.25,'Strains',['CPI 6.1-6.2% (Oct-Nov), above the 6% limit','Core CPI 4.5% (Oct); wide trade deficit with oil near $86','Rupee fell to 96.8 in May; 92.3 now'],RED,11.5,'-')
 # ---------- 9 scorecard
 s=slide(0,'Scorecard: India grows fastest and has the highest inflation and the highest policy rate; China is the mirror image','Four economies on the same six measures; colour shows relative position (green strongest, red weakest).','As per earlier slides; policy rates: Fed upper bound, ECB deposit, PBOC not shown, RBI repo; 2-year equity return from Bloomberg (31 Dec 24 to 17 Dec 26).','The scorecard shows two economies with hawkish central banks: US and India. First the Fed.')
 G=(GREEN);Rr=(RED);Y=GOLD
 rows=[['Measure','United States','Euro area','China','India'],
-['Real GDP, Q3 2026 y/y',('2.1%',Y),('1.3%',Rr),('4.5%',G),('7.9%',G)],
+['Real GDP, Q2 FY27 y/y',('2.1%',Y),('1.3%',Rr),('4.5%',G),('7.9%',G)],
 ['Headline inflation, Nov 2026',('3.7%',Rr),('3.7%',Rr),('0.6%',G),('6.2%',Rr)],
 ['Policy rate',('4.25% (upper)',Y),('2.75% (hiked 17 Dec)',G),('n/a',GREY),('6.00%',Rr)],
 ['10-year government yield',('4.99%',Rr),('3.1%*',G),('n/a',GREY),('7.25%',Rr)],
@@ -355,7 +355,7 @@ rows=[['Indicator','Now','View to mid-2027','Basis'],
 ['Fed funds, upper bound','4.25%',('4.50% by Jan; 4.75% by Nov-27',BLUE),'CME FedWatch, dots (median 4.6%)'],
 ['RBI repo','6.00%',('6.25-6.50%',RUST),'Expected +25 to 50bp over 6 months; RBI data-led'],
 ['India CPI','6.2% (Nov)',('5.8% in Q1 FY28',PURP),'RBI projection, 4 Dec 2026'],
-['India GDP growth','7.9% (Q3)',('7.2% in Q1 FY28',TEAL),'RBI projection, 4 Dec 2026'],
+['India GDP growth','7.9% (Q2 FY27)',('7.2% in Q1 FY28',TEAL),'RBI projection, 4 Dec 2026'],
 ['USD/INR','92.27',('94.5 (6M); 96.1 (1Y) implied',GOLD),'Forward premia; not a forecast'],
 ['Nifty 50','25,758',('29,000 end-2027 (+13%)',NAVY),'JPMorgan end-2027 target']]
 table(s,0.5,4.8,12.33,rows,[2.4,1.5,4.0,4.43],10.5,0.3)
