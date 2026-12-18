@@ -110,7 +110,7 @@ bar('11_US_GDP',Q8,{'US real GDP % q/q annualised':[2.4,0.1,3.8,4.4,0.5,2.5,2.2,
 bar('12_EZ_GDP',Q8,{'Euro area real GDP % q/q':[0.3,0.5,0.0,0.3,0.2,0.0,0.6,0.4]},'Eurostat. Indian FY quarters. Q3 FY25 to Q1 FY26 per user (y/y 1.6, 1.6, 1.4); Q2 FY26 onward Eurostat 7 Dec 2026 vintage.','Euro area real GDP growth')
 bar('13_China_GDP',Q8,{'China real GDP % y/y':[5.4,5.4,5.2,4.8,4.5,5.0,4.3,4.5]},'NBS. Indian FY quarters (Q1 = Apr-Jun).','China real GDP growth')
 bar('14_India_GDP',Q8,{'India real GDP % y/y':[7.4,6.6,6.9,8.1,7.7,8.6,7.8,7.9]},'MoSPI new 2022-23 base series, Indian fiscal quarters. Quarterly values per user 18 Dec.','India real GDP growth')
-bar('15_Common_qtr',['US','Euro area','China','India'],{'Q2 FY27 % y/y':[2.1,1.3,4.5,7.9]},'US per Eurostat comparison; EZ Eurostat; China NBS; India MoSPI (Q2 FY27, Jul-Sep 2026).','Latest common quarter')
+bar('15_Common_qtr',['US','Euro area','China','India'],{'Q2 FY27 % y/y':[2.4,1.3,4.5,7.9]},'US y/y compounded from BEA q/q annualised rates for Q4 FY26 to Q2 FY27 (2.4%; 2.1% before the Q3 revision from 3.4% to 4.3% annualised); EZ Eurostat; China NBS; India MoSPI (Q2 FY27, Jul-Sep 2026).','Latest common quarter')
 bar('16_Inflation',['US','Euro area','China','India'],{'Nov 2025':[2.7,2.2,0.7,0.5],'Nov 2026':[3.7,3.7,0.6,6.2]},'Official CPI/HICP releases; Nov-25 from official releases.','Headline inflation')
 bar('17_EZ_details',['Energy','Services','Food, alc, tobacco','Non-energy goods'],{'HICP % y/y Nov 2026':[18.1,3.1,1.7,1.1]},'Eurostat flash. France-Germany 10Y spread (bp): Jan 56, 23 Oct 176, 6 Nov 154, early Dec 125.','Euro area HICP components')
 bar('18_China_prices',['PPI Oct','PPI Nov','CPI Oct','CPI Nov','Core CPI Nov'],{'% y/y':[5.7,5.3,0.7,0.6,0.8]},'NBS.','China prices')

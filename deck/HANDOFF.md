@@ -46,3 +46,4 @@ Slide outline: 1 title/agenda; 2 GDP bubble; 3 oil shock; 4-7 US/EZ/China/India 
 - China youth unemployment chart back to bars. Slides 18-19 lines use a wider palette; KPI tiles and flow boxes match line colours. Slide 15 defines hawkishness score; re-score after Dec minutes.
 - v3.2: slide 3 bubbles use one two-leg motion path per bubble (second path restarted from layout origin = jerk) and one scale 2024->2026 (2025 size is linear interpolation); common-quarter chart has no animation; labelled charts hide value axis and gridlines.
 - v3.3: GDP charts on slides 5 and 8 show quarter months under FY labels (Q2 FY27 = Jul-Sep 2026 = US/euro area calendar Q3 2026); mapping audited for US, euro area, China, India.
+- v3.4: US Q2 FY27 (Jul-Sep 2026) y/y = 2.4% (compounded from BEA q/q annualised 0.5,2.5,2.2,4.3; earlier 2.1% was pre-revision). Slide 3 title: India is an eighth of US size.
