@@ -202,7 +202,7 @@ SZ={'US':[29185,30507,32642],'China':[18744,19398,21546],'Euro area':[16601,1801
 GR={'US':[2.8,2.1,2.3],'China':[5.0,5.0,4.5],'Euro area':[0.9,1.5,1.1],'India':[6.5,7.6,7.0]}
 CLR={'US':NAVY,'China':RUST,'Euro area':TEAL,'India':BLUE}
 def pos(n,k):
-    d=0.0055*SZ[n][k]**0.5; cx=PX+SZ[n][k]/XM*PW; cy=PY+PH-GR[n][k]/YM*PH; return cx,cy,d
+    d=0.0078*SZ[n][k]**0.5; cx=PX+SZ[n][k]/XM*PW; cy=PY+PH-GR[n][k]/YM*PH; return cx,cy,d
 from pptx.enum.dml import MSO_LINE
 from pptx.enum.shapes import MSO_CONNECTOR
 BUB={}
@@ -213,7 +213,8 @@ for i,n in enumerate(SZ):
     xx=PX+0.1+i*1.35; box(s,xx,PY+PH+0.62,0.16,0.16,CLR[n],shape=M.OVAL); txt(s,xx+0.2,PY+PH+0.55,1.1,0.3,n,10.5,True,CLR[n])
 YL={}
 for k,yv in enumerate(YRS):
-    t=txt(s,PX+PW-1.75,PY+0.02,1.7,0.75,str(yv),40,True,NAVY,PP_ALIGN.RIGHT); t.fill.solid(); t.fill.fore_color.rgb=WHITE; YL[k]=t
+    t=txt(s,PX+PW-3.9,PY+0.02,3.85,1.05,[str(yv),'GDP $tn: '+' | '.join(f'{n.replace("Euro area","Euro")} {SZ[n][k]/1000:.1f}' for n in SZ)],34,True,NAVY,PP_ALIGN.RIGHT); t.fill.solid(); t.fill.fore_color.rgb=WHITE; YL[k]=t
+    r2=t.text_frame.paragraphs[1].runs[0]; r2.font.size=Pt(9.5); r2.font.bold=False; r2.font.color.rgb=GREY
 txt(s,PX,PY+PH+0.88,PW,0.3,'Bubble area = nominal GDP; each bubble grows or shrinks with GDP as the years change.',9,False,GREY)
 GDP_ANIM={'bub':BUB,'pos':pos,'yl':YL,'names':list(SZ)}
 CQ=chart(s,T.COLUMN_CLUSTERED,['US','Euro area','China','India'],{'Real GDP, % y/y, Q2 FY27':[2.4,1.3,4.5,7.9]},7.2,1.85,3.3,4.45,'Latest common quarter: Q2 FY27, % y/y',lbl=True,cols=[NAVY])
@@ -429,6 +430,14 @@ def eff_fade(spid,dur,node):
     return f'<p:par><p:cTn id="{nid()}" presetID="10" presetClass="entr" presetSubtype="0" fill="hold" grpId="0" nodeType="{node}"><p:stCondLst><p:cond delay="0"/></p:stCondLst><p:childTnLst>{_set_vis(spid)}<p:animEffect transition="in" filter="fade"><p:cBhvr><p:cTn id="{nid()}" dur="{dur}"/><p:tgtEl><p:spTgt spid="{spid}"/></p:tgtEl></p:cBhvr></p:animEffect></p:childTnLst></p:cTn></p:par>'
 def eff_fadeout(spid,dur,node):
     return f'<p:par><p:cTn id="{nid()}" presetID="10" presetClass="exit" presetSubtype="0" fill="hold" grpId="0" nodeType="{node}"><p:stCondLst><p:cond delay="0"/></p:stCondLst><p:childTnLst><p:animEffect transition="out" filter="fade"><p:cBhvr><p:cTn id="{nid()}" dur="{dur}"/><p:tgtEl><p:spTgt spid="{spid}"/></p:tgtEl></p:cBhvr></p:animEffect><p:set><p:cBhvr><p:cTn id="{nid()}" dur="1" fill="hold"><p:stCondLst><p:cond delay="{dur-1}"/></p:stCondLst></p:cTn><p:tgtEl><p:spTgt spid="{spid}"/></p:tgtEl><p:attrNameLst><p:attrName>style.visibility</p:attrName></p:attrNameLst></p:cBhvr><p:to><p:strVal val="hidden"/></p:to></p:set></p:childTnLst></p:cTn></p:par>'
+def eff_move3(spid,tl1,tl2,r1,r2,dur,node):
+    p=f'M 0 0 L {tl1[0]:.5f} {tl1[1]:.5f} L {tl2[0]:.5f} {tl2[1]:.5f} E'
+    def an(attr):
+        return (f'<p:anim calcmode="lin" valueType="num"><p:cBhvr><p:cTn id="{nid()}" dur="{dur}" fill="hold"/><p:tgtEl><p:spTgt spid="{spid}"/></p:tgtEl><p:attrNameLst><p:attrName>{attr}</p:attrName></p:attrNameLst></p:cBhvr><p:tavLst>'
+          f'<p:tav tm="0"><p:val><p:strVal val="#{attr}"/></p:val></p:tav><p:tav tm="50000"><p:val><p:strVal val="#{attr}*{r1:.4f}"/></p:val></p:tav><p:tav tm="100000"><p:val><p:strVal val="#{attr}*{r2:.4f}"/></p:val></p:tav></p:tavLst></p:anim>')
+    return (f'<p:par><p:cTn id="{nid()}" presetID="0" presetClass="path" presetSubtype="0" accel="0" decel="0" fill="hold" nodeType="{node}"><p:stCondLst><p:cond delay="0"/></p:stCondLst><p:childTnLst>'
+      f'<p:animMotion origin="layout" path="{p}" pathEditMode="relative" rAng="0" ptsTypes="AAA"><p:cBhvr><p:cTn id="{nid()}" dur="{dur}" fill="hold"/><p:tgtEl><p:spTgt spid="{spid}"/></p:tgtEl><p:attrNameLst><p:attrName>ppt_x</p:attrName><p:attrName>ppt_y</p:attrName></p:attrNameLst></p:cBhvr></p:animMotion>'
+      +an('ppt_w')+an('ppt_h')+'</p:childTnLst></p:cTn></p:par>')
 def eff_move2(spid,d1,d2,sc,dur,node):
     dx1,dy1=d1; dx2,dy2=d2
     return eff_move(spid,dx1,dy1,sc,dur,node,path=f'M 0 0 L {dx1:.5f} {dy1:.5f} L {dx1+dx2:.5f} {dy1+dy2:.5f} E',pts='AAA',acc='0')
@@ -464,7 +473,8 @@ for idx,sl in enumerate(P.slides):
         items=[]
         for n in nm:
             x0,y0,d0=g['pos'](n,0); x1,y1,d1=g['pos'](n,1); x2,y2,d2=g['pos'](n,2); sid=g['bub'][n].shape_id
-            items.append(lambda nd,sid=sid,a=((x1-x0)/13.333,(y1-y0)/7.5),b=((x2-x1)/13.333,(y2-y1)/7.5),sc=d2/d0:eff_move2(sid,a,b,sc,2*LEG,nd))
+            tl=lambda x,y,d:(x-d/2,y-d/2); t0_=tl(x0,y0,d0); t1_=tl(x1,y1,d1); t2_=tl(x2,y2,d2)
+            items.append(lambda nd,sid=sid,a=((t1_[0]-t0_[0])/13.333,(t1_[1]-t0_[1])/7.5),b=((t2_[0]-t1_[0])/13.333,(t2_[1]-t1_[1])/7.5),r1=d1/d0,r2=d2/d0:eff_move3(sid,a,b,r1,r2,2*LEG,nd))
         groups.append((1200,items))
         for k,t0 in ((1,1200+LEG),(2,1200+2*LEG)):
             ysid=g['yl'][k].shape_id; groups.append((t0,[lambda nd,ysid=ysid:eff_fade(ysid,600,nd)])); bld+=f'<p:bldP spid="{ysid}" grpId="0" animBg="1"/>'
