@@ -31,7 +31,8 @@ def sheet(name,df,note,idx_fmt='dd-mmm-yy',pos='H2',w=22,h=11,title=None,kind='l
         for s in ch.series: s.smooth=False; s.graphicalProperties.line.width=19000
     ws.add_chart(ch,pos if pos else 'H2')
     return ws
-rd=lambda f:pd.read_csv(S+f,index_col=0,parse_dates=True)
+def rd(f):
+    d=pd.read_csv(S+f,index_col=0,parse_dates=True); d.index=d.index.where(d.index<'2026-12-31',pd.Timestamp('2026-12-17')); return d
 ix=rd('indices_rebased_monthend.csv').round(2); ix.index.name='Month-end'
 ix.columns=['S&P 500','Nasdaq 100','SOX (semis)','Stoxx 600','CSI 300','Nifty 50']
 sheet('1_Indices_rebased',ix,'31-Dec-2024=100, month-end. Source: Bloomberg export (user upload). Last point 17-Dec-2026.',title='Index performance, 31 Dec 2024 = 100',pos='J2')
@@ -89,7 +90,7 @@ ch.x_axis.title='Nominal GDP ($bn)'; ch.y_axis.title='Real growth (%)'
 for i in range(2,6):
     s=Series(values=Reference(ws,min_col=3,min_row=i),xvalues=Reference(ws,min_col=2,min_row=i),zvalues=Reference(ws,min_col=4,min_row=i),title=ws.cell(i,1).value); ch.series.append(s)
 ws.add_chart(ch,'F3')
-wb.move_sheet('0_GDP_size_growth',offset=-9)
+wb._sheets.insert(0,wb._sheets.pop(wb.sheetnames.index('0_GDP_size_growth')))
 for w in wb: 
     for row in w.iter_rows():
         for c in row:

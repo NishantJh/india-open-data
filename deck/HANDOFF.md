@@ -1,5 +1,6 @@
 # Macro deck handoff (18 Dec 2026)
 
+STATUS: xlsx (11 tabs) and 28-slide pptx v1 BUILT (deck/*.pptx, build_pptx.py, build_xlsx.py). Open items: Dec MPC minutes + re-score Oct/Dec, euro-area nominal GDP, China CPI/PPI, animations (only fade transitions), pptx chart data is separate copy from xlsx.
 Task: 28-slide white-background .pptx (native editable charts) + master xlsx (one tab per chart, native charts) on US/EZ/China/India economy and markets for Indian corporate-sales bankers. User style: terse (caveman) replies, batch questions, no spending. Neutral tone on Fed/RBI. Plan outline agreed (see below). Nothing built yet; no files delivered.
 
 ## Data (user uploads in dataupload/ on main; Bloomberg tab exports, last good date 2026-12-17)
