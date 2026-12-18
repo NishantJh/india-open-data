@@ -10,6 +10,7 @@ from lxml import etree
 S='/home/claude/handoff/deck/series/'
 NAVY=C(0x14,0x2B,0x57); BLUE=C(0x1F,0x6F,0xB5); TEAL=C(0x0E,0x9A,0x8F); RUST=C(0xD0,0x5A,0x1F); GOLD=C(0xE0,0x8A,0x5B); PURP=C(0x5B,0x8F,0xC7)
 GREY=C(0x59,0x59,0x59); LG=C(0xF2,0xF5,0xF9); MG=C(0xD6,0xDD,0xE8); RED=RUST; GREEN=TEAL; WHITE=C(255,255,255)
+VIOL=C(0x6B,0x4C,0xA8); AMB=C(0xE0,0xA1,0x18); DT=C(0x0A,0x6B,0x63); LT=C(0x5C,0xC5,0xBA); DR=C(0x9C,0x3F,0x12)
 PAL=[BLUE,TEAL,RUST,NAVY,GOLD,PURP]
 P=Presentation(); P.slide_width=Inches(13.333); P.slide_height=Inches(7.5); BL=P.slide_layouts[6]
 CH=['Macro','Fed','RBI','Global equities','India equities','Bonds','Rupee & liquidity','Outlook']
@@ -84,9 +85,6 @@ def slide(ch,title,sub,src,link=None,tr='fade'):
     txt(s,0.5,0.5,12.3,0.85,title,22,True,NAVY,anchor=MSO_ANCHOR.MIDDLE)
     txt(s,0.5,1.33,12.3,0.35,sub,12.5,False,BLUE)
     box(s,0.5,1.7,12.33,0.025,RUST,shape=M.RECTANGLE)
-    if link:
-        b=box(s,0.5,6.42,12.33,0.5,NAVY,adj=0.2); ar=box(s,0.62,6.52,0.5,0.3,GOLD,shape=M.RIGHT_ARROW)
-        label(b,link,12,True,WHITE,PP_ALIGN.LEFT); b.text_frame.margin_left=Inches(0.75)
     txt(s,0.5,7.0,11.6,0.3,'Source: '+src,8.5,False,GREY); txt(s,12.2,7.0,0.65,0.3,str(NUM[0]),9,True,NAVY,PP_ALIGN.RIGHT)
     trans(s,tr); return s
 def chart(s,kind,cats,series,x,y,w,h,title,fmt='0.0',lbl=False,legend=True,cols=None,ymin=None,ymax=None,ytitle=None):
@@ -172,9 +170,9 @@ Q8=['Q3 FY25','Q4 FY25','Q1 FY26','Q2 FY26','Q3 FY26','Q4 FY26','Q1 FY27','Q2 FY
 # ---------- 1 title
 s=P.slides.add_slide(BL); NUM[0]+=1
 bg=box(s,0,0,13.333,7.5,NAVY,shape=M.RECTANGLE); box(s,0.8,3.55,2.2,0.05,GOLD,shape=M.RECTANGLE)
-txt(s,0.8,1.6,11.5,1.8,['From an oil shock to an AI wobble:','how four economies, two central banks and the rupee got here'],34,True,WHITE)
-txt(s,0.8,3.8,11,0.8,'US, Eurozone, China and India: economy, central banks, equities, bonds, rupee and liquidity',18,False,MG)
-txt(s,0.8,6.3,11,0.4,'December 2026   |   Data to 17-18 Dec 2026',13,False,GOLD)
+txt(s,0.8,1.6,11.5,1.8,'MacroEconomic & Markets Overview',40,True,WHITE)
+txt(s,0.8,3.8,11,2.2,['Presentation to …….','','By ','','…….'],18,False,MG)
+txt(s,0.8,6.3,11,0.4,'December 2026   |   19 Dec 2026',13,False,GOLD)
 for i,(sy,cc) in enumerate([('$',BLUE),('€',TEAL),('¥',RUST),('₹',GOLD)]): icon(s,9.4+i*0.85,5.9,sy,cc,0.65,22)
 trans(s,'wipe')
 # ---------- 2 storyline
@@ -184,13 +182,13 @@ for i,t in enumerate(steps):
     sw=12.33/8; x0=0.5+i*sw
     flow_col=PAL[i%6]
     sh=box(s,x0,2.0,sw+0.08 if i<7 else sw,1.0,flow_col,shape=M.CHEVRON if i else M.PENTAGON); label(sh,t,9,True,WHITE,PP_ALIGN.CENTER,False)
-facts=[('+41%','Brent; peak $138 in April'),('6.2%','India CPI, from 0.7% a year ago'),('4.25% / 6.00%','Fed upper bound / RBI repo'),('-30%','SOX from 22 Jun peak'),('Rs 1.55L cr','record FPI inflow, Nov'),('4.99% / 7.25%','US / India 10Y yield'),('92.3','USD/INR; 6M premium 4.7%'),('20% vs 17%','credit vs deposit growth')]
+facts=[('+41%','Brent; peak $138 in April'),('6.2%','India CPI, from 0.5% a year ago'),('4.25% / 6.00%','Fed upper bound / RBI repo'),('-30%','SOX from 22 Jun peak'),('Rs 1.55L cr','record FPI inflow, Nov'),('4.99% / 7.25%','US / India 10Y yield'),('92.3','USD/INR; 6M premium 4.7%'),('20% vs 17%','credit vs deposit growth')]
 for i,(v,l) in enumerate(facts):
     sw=12.33/8; kpi(s,0.5+i*sw+0.03,3.25,sw-0.08,1.15,v,l,PAL[i%6])
 bul(s,0.5,4.6,6.05,1.75,'Outline',['Macro: four economies and the oil shock (slides 3-9)','Fed and RBI: policy, members, outlook (10-17)','Equities: the AI trade and India (18-23)','Bonds: US and India yields (24-25)','Rupee and liquidity: swaps, forwards, credit (26-29)','Outlook and projections (30)'],NAVY,10.5,'#')
 bul(s,6.78,4.6,6.05,1.7,'The thread that links them',['Oil lifts prices; hikes follow','Higher US yields and the AI trade pulled money from India','Costly forwards and tight liquidity now shape credit'],RUST,11.5,'!')
 # ---------- 3 GDP size vs growth (animated)
-s=slide(0,'India is the fastest-growing of the four, but only a fifth of the US economy; the euro area is bigger than India by 4x','Left: the three-year move in size and growth (plays automatically). Right: the latest common quarter (Q2 FY27, Jul-Sep 2026, y/y).','IMF WEO (nominal GDP, growth); World Bank (euro area GDP 2024-25, $16.6tn and $18.0tn; 2026 held at 2025 level); BEA, Eurostat, NBS, MoSPI for Q2 FY27.','Growth gap is widest in India (7.9%) vs US (2.1%) and euro area (1.3%): the next slide shows what the oil shock did to prices.')
+s=slide(0,'India is the fastest-growing of the four, but only a fifth of the US economy; the euro area is bigger than India by 4x','Left: the three-year move in size and growth. Right: the latest common quarter (Q2 FY27, Jul-Sep 2026, y/y).','IMF WEO (nominal GDP, growth); World Bank (euro area GDP 2024-25, $16.6tn and $18.0tn; 2026 held at 2025 level); BEA, Eurostat, NBS, MoSPI for Q2 FY27.','Growth gap is widest in India (7.9%) vs US (2.1%) and euro area (1.3%): the next slide shows what the oil shock did to prices.')
 PX,PY,PW,PH=1.25,2.15,5.6,3.45; XM,YM=36000,9.0
 for gv in (0,3,6,9):
     yy=PY+PH-gv/YM*PH; box(s,PX,yy-0.005,PW,0.01,MG,shape=M.RECTANGLE); txt(s,PX-0.55,yy-0.13,0.5,0.26,f'{gv}%',9.5,False,GREY,PP_ALIGN.RIGHT)
@@ -205,9 +203,6 @@ def pos(n,k):
     d=0.0055*SZ[n][k]**0.5; cx=PX+SZ[n][k]/XM*PW; cy=PY+PH-GR[n][k]/YM*PH; return cx,cy,d
 from pptx.enum.dml import MSO_LINE
 from pptx.enum.shapes import MSO_CONNECTOR
-for n in SZ:
-    for k in (0,1):
-        x1,y1,_=pos(n,k); x2,y2,_=pos(n,k+1); cn=s.shapes.add_connector(MSO_CONNECTOR.STRAIGHT,Inches(x1),Inches(y1),Inches(x2),Inches(y2)); cn.line.color.rgb=CLR[n]; cn.line.width=Pt(1); cn.line.dash_style=MSO_LINE.DASH
 BUB={}
 for n in SZ:
     cx,cy,d=pos(n,0); o=box(s,cx-d/2,cy-d/2,d,d,CLR[n],shape=M.OVAL)
@@ -215,16 +210,17 @@ for n in SZ:
 for i,n in enumerate(SZ):
     xx=PX+0.1+i*1.35; box(s,xx,PY+PH+0.62,0.16,0.16,CLR[n],shape=M.OVAL); txt(s,xx+0.2,PY+PH+0.55,1.1,0.3,n,10.5,True,CLR[n])
 YL={}
-for k,yv in reversed(list(enumerate(YRS))):
+for k,yv in enumerate(YRS):
     t=txt(s,PX+PW-1.75,PY+0.02,1.7,0.75,str(yv),40,True,NAVY,PP_ALIGN.RIGHT); t.fill.solid(); t.fill.fore_color.rgb=WHITE; YL[k]=t
+txt(s,PX,PY+PH+0.88,PW,0.3,'Bubble area = nominal GDP; each bubble grows or shrinks with GDP as the years change.',9,False,GREY)
 GDP_ANIM={'bub':BUB,'pos':pos,'yl':YL,'names':list(SZ)}
 CQ=chart(s,T.COLUMN_CLUSTERED,['US','Euro area','China','India'],{'Real GDP, % y/y, Q2 FY27':[2.1,1.3,4.5,7.9]},7.2,1.85,3.3,4.45,'Latest common quarter: Q2 FY27, % y/y',lbl=True,cols=[NAVY])
 kpi(s,10.65,1.9,2.18,0.95,'$32.6tn','US, 2026 nominal',NAVY,'$'); kpi(s,10.65,2.95,2.18,0.95,'$21.5tn','China',RUST,'¥'); kpi(s,10.65,4.0,2.18,0.95,'$18.0tn','Euro area (2025)',TEAL,'€'); kpi(s,10.65,5.05,2.18,0.95,'$4.1tn','India, growth 7.0%',BLUE,'₹')
 # ---------- 4 oil -> inflation
 s=slide(0,'The oil shock hit prices unevenly: India and the euro area saw the biggest jumps, China almost none at consumer level','Left: Brent path in 2026. Right: headline consumer inflation, November 2025 vs November 2026.','Brent: market prices (Reuters, Bloomberg); CPI: BLS, Eurostat, NBS, MoSPI (Nov-25 from official releases); China PPI: NBS.','Higher prices forced central banks to act: the Fed first, then the RBI.')
 chart(s,T.LINE,['1 Jan','27 Feb','7 Apr','early Jul','Oct','16 Dec'],{'Brent ($/bbl)':[61,71,138,70,135,86]},0.5,1.85,5.2,3.4,'Brent crude, 2026 ($/bbl)',fmt='0',lbl=True,cols=[RUST])
-chart(s,T.COLUMN_CLUSTERED,['US','Euro area','China','India'],{'Nov 2025':[2.7,2.2,0.7,0.7],'Nov 2026':[3.7,3.7,0.6,6.2]},5.9,1.85,6.9,3.4,'Headline CPI inflation, % y/y',lbl=True,cols=[MG,RED])
-kpi(s,0.5,5.4,2.95,0.9,'+41%','Brent, 2026 year to date',RUST,'!'); kpi(s,3.55,5.4,2.95,0.9,'$138','peak on 7 April',GOLD,'$'); kpi(s,6.6,5.4,3.1,0.9,'PPI +5.3%','China factory-gate prices, Nov',TEAL,'¥'); kpi(s,9.8,5.4,3.03,0.9,'+5.5pp','India CPI change in a year',BLUE,'₹')
+chart(s,T.COLUMN_CLUSTERED,['US','Euro area','China','India'],{'Nov 2025':[2.7,2.2,0.7,0.5],'Nov 2026':[3.7,3.7,0.6,6.2]},5.9,1.85,6.9,3.4,'Headline CPI inflation, % y/y',lbl=True,cols=[MG,RED])
+kpi(s,0.5,5.4,2.95,0.9,'+41%','Brent, 2026 year to date',RUST,'!'); kpi(s,3.55,5.4,2.95,0.9,'$138','peak on 7 April',GOLD,'$'); kpi(s,6.6,5.4,3.1,0.9,'PPI +5.3%','China factory-gate prices, Nov',TEAL,'¥'); kpi(s,9.8,5.4,3.03,0.9,'+5.7pp','India CPI change in a year',BLUE,'₹')
 # ---------- 5 US
 s=slide(0,'US: growth re-accelerated to 4.3% in Q2 FY27, but inflation of 3.7% and a stalling labour market (payrolls -6k) leave the Fed little room','Left: real GDP growth, last eight quarters, Indian FY basis (Q1 = Apr-Jun), q/q annualised. Right: what supports and what strains the US economy.','BEA (GDP, 2nd estimate 25 Nov 2026); BLS (CPI, payrolls); BEA (PCE).','With inflation above 3.5% and growth strong, the Fed chose to hike: see the Fed section.')
 chart(s,T.COLUMN_CLUSTERED,Q8,{'US real GDP, % q/q annualised':[2.4,0.1,3.8,4.4,0.5,2.5,2.2,4.3]},0.5,1.85,6.7,3.2,'US real GDP growth, % q/q annualised',lbl=True,cols=[BLUE])
@@ -242,12 +238,12 @@ for i,(v,l,c_,sy) in enumerate([('3.7% / 2.4%','HICP / core, Nov',RED,'%'),('6.6
 s=slide(0,'China: exports and chips hold growth near 4.5%, but the housing slump, weak consumption and 17% youth joblessness keep domestic demand soft','Left to right: growth (Indian FY quarters), the producer-consumer price gap, and youth unemployment (16-24, excluding students). Below: the structural drags.','NBS (GDP Q2 FY27, CPI/PPI Nov 2026, youth unemployment Jun-Oct 2026); customs data via press reports; IMF.','China exports disinflation to the world while India and the US import oil inflation; now the home economy: India.')
 chart(s,T.LINE,Q8,{'China real GDP, % y/y':[5.4,5.4,5.2,4.8,4.5,5.0,4.3,4.5]},0.5,1.85,4.3,2.85,'Real GDP growth, % y/y',lbl=True,cols=[RUST],ymin=0)
 chart(s,T.COLUMN_CLUSTERED,['PPI Oct','PPI Nov','CPI Oct','CPI Nov','Core CPI Nov'],{'% y/y':[5.7,5.3,0.7,0.6,0.8]},4.9,1.85,4.0,2.85,'Producer vs consumer prices, % y/y',lbl=True,cols=[TEAL],ymin=0)
-chart(s,T.AREA,['Jun','Jul','Aug','Sep','Oct'],{'Youth unemployment, %':[14.9,17.9,18.9,18.0,17.2]},9.0,1.85,3.83,2.85,'Youth unemployment (16-24), %',lbl=True,cols=[PURP],ymin=0)
+chart(s,T.COLUMN_CLUSTERED,['Jun','Jul','Aug','Sep','Oct'],{'Youth unemployment, %':[14.9,17.9,18.9,18.0,17.2]},9.0,1.85,3.83,2.85,'Youth unemployment (16-24), %',lbl=True,cols=[PURP],ymin=0)
 for i,(v,l,c_,sy) in enumerate([('-20.6%','property investment, Jan-Sep (housing slump)',RED,'-'),('-7.2%','fixed-asset investment, Jan-Sep',RED,'-'),('Weak','consumption; IMF urges fiscal support',GOLD,'!'),('17.2%','youth unemployment, Oct (18.9% Aug peak)',PURP,'U'),('$938bn','trade surplus Jan-Sep; net exports 39% of Q2 FY27 growth',GREEN,'$'),('-21%','CSI 300 from 22 Jun peak',RUST,'v')]):
     kpi(s,0.5+(i%3)*4.14,4.85+(i//3)*0.78,4.0,0.72,v,l,c_,sy)
 # ---------- 8 India
-s=slide(0,'India: growth is steady near 8% and credit is surging, but inflation at 6.2% has pushed it out of the RBI band','Left: GDP growth y/y by Indian fiscal quarter (new 2022-23 base series; Q4 FY25 and Q1 FY26 not collected). Right: strengths and strains.','MoSPI (new base series, quarterly GDP to Q2 FY27); MoSPI CPI; RBI credit data; Bloomberg (Nifty).','Inflation above 6% explains the RBI turn: the RBI section follows the Fed.')
-chart(s,T.COLUMN_CLUSTERED,['Q3 FY25','Q4 FY25','Q1 FY26','Q2 FY26','Q3 FY26','Q4 FY26','Q1 FY27','Q2 FY27'],{'India real GDP, % y/y':[7.4,None,None,8.4,8.0,7.8,7.8,7.9]},0.5,1.85,6.7,3.2,'India real GDP growth, % y/y (fiscal quarters)',lbl=True,cols=[GOLD],ymin=0)
+s=slide(0,'India: growth is steady near 8% and credit is surging, but inflation at 6.2% has pushed it out of the RBI band','Left: GDP growth y/y by Indian fiscal quarter (new 2022-23 base series). Right: strengths and strains.','MoSPI (new base series, quarterly GDP to Q2 FY27); MoSPI CPI; RBI credit data; Bloomberg (Nifty).','Inflation above 6% explains the RBI turn: the RBI section follows the Fed.')
+chart(s,T.COLUMN_CLUSTERED,['Q3 FY25','Q4 FY25','Q1 FY26','Q2 FY26','Q3 FY26','Q4 FY26','Q1 FY27','Q2 FY27'],{'India real GDP, % y/y':[7.4,6.6,6.9,8.1,7.7,8.6,7.8,7.9]},0.5,1.85,6.7,3.2,'India real GDP growth, % y/y (fiscal quarters)',lbl=True,cols=[GOLD],ymin=0)
 kpi(s,0.5,5.2,1.6,1.1,'6.2%','CPI, Nov',RED,'%'); kpi(s,2.15,5.2,1.6,1.1,'9.0%','food inflation',RUST,'!'); kpi(s,3.8,5.2,1.6,1.1,'20.1%','bank credit y/y',GREEN,'₹'); kpi(s,5.45,5.2,1.75,1.1,'$49.6bn','trade deficit, Nov',GOLD,'$')
 bul(s,7.4,1.85,5.43,2.1,'Supports',['Q2 FY27 growth 7.9% y/y, FY27 RBI projection 7.5%','Q2 FY27 corporate earnings +27%','Credit growth 20%, highest in years','Composite PMI 56.3 (Nov flash): strongest of the four'],GREEN,11.5,'+')
 bul(s,7.4,4.05,5.43,2.25,'Strains',['CPI 6.1-6.2% (Oct-Nov), above the 6% limit','Core CPI 4.5% (Oct); wide trade deficit with oil near $86','Rupee fell to 96.8 in May; 92.3 now'],RED,11.5,'-')
@@ -296,8 +292,9 @@ kpi(s,8.4,1.95,2.2,1.0,'2.7','committee average, June',BLUE,'J'); kpi(s,10.65,1.
 bul(s,8.4,3.1,4.43,3.15,'What the votes since then show',['7 Oct: 6-0 for +25bp; Kumar and Singh dissented on the stance change','4 Dec: 5-1 on size; Kumar wanted +25bp, not +50bp','Gupta shifted most (2.2 to 3.4) between June and August','Doves have accepted the need to hike but prefer smaller steps'],NAVY,11.5,'#')
 # ---------- 15 Governor
 s=slide(2,'The Governor moved from a neutral hold in August to a clearly hawkish stance by December','Timeline of the Governor\'s messaging, Aug-Dec 2026.','RBI MPC minutes (Aug, Oct 2026), Dec policy statement.','The Governor says the size and duration of the cycle depend on data: so what is next for the RBI?')
-nodes=[('Aug','Hold at 5.25%, neutral. Analyst score 3.2.',TEAL),('7 Oct','+25bp; stance to calibrated tightening. Minutes (21 Oct): cuts "off the table"; signs of generalised inflation.',BLUE),('Oct minutes','37% of CPI items above 4% in Aug vs 20% in March; further hike "might be needed".',PURP),('4 Dec','+50bp to 6.00%: act decisively to anchor expectations.',RUST)]
+nodes=[('Aug','Hold at 5.25%, neutral. Hawkishness score 3.2 of 5 (1 = very dovish, 5 = very hawkish).',TEAL),('7 Oct','+25bp; stance to calibrated tightening. Minutes (21 Oct): cuts "off the table"; signs of generalised inflation.',BLUE),('Oct minutes','37% of CPI items above 4% in Aug vs 20% in March; further hike "might be needed".',PURP),('4 Dec','+50bp to 6.00%: act decisively to anchor expectations.',RUST)]
 ln=box(s,0.9,2.65,11.6,0.06,MG,shape=M.RECTANGLE)
+txt(s,0.5,6.45,12.3,0.45,'Hawkishness score: analyst reading of MPC minutes and statements, 1 (very dovish) to 5 (very hawkish), 3 = neutral. Not an RBI measure; to be revised after the December minutes.',10,False,GREY)
 for i,(d,t,cc) in enumerate(nodes):
     x=0.6+i*3.1; o=box(s,x+1.1,2.45,0.45,0.45,cc,shape=M.OVAL); label(o,str(i+1),12)
     txt(s,x,1.9,2.7,0.45,d,14,True,cc,PP_ALIGN.CENTER); b=box(s,x,3.05,2.85,1.9,LG); txt(s,x+0.1,3.12,2.65,1.75,t,12.5,False,GREY)
@@ -306,7 +303,7 @@ kpi(s,0.5,5.15,3.9,1.1,'37%','CPI items above 4% (Aug) vs 20% in March',RED,'%')
 s=slide(2,'Next six months: another 25 to 50bp of RBI tightening is expected, then a long hold; the repo-CPI gap decides it','Left: policy repo vs RBI inflation projection. Right: meetings and drivers.','RBI projections (4 Dec 2026); MPC calendar; expected 25-50bp of further hikes is a analyst view, not an RBI forecast.','Wholesale prices and the breadth of price rises set the risks to that path: next.')
 chart(s,T.LINE,['Dec-26','Q4 FY27 (Jan-Mar)','Q1 FY28 (Apr-Jun)','Q2 FY28 (Jul-Sep)'],{'Repo, +25bp scenario':[6.00,6.25,6.25,6.25],'Repo, +50bp scenario':[6.00,6.50,6.50,6.50],'RBI CPI projection (%)':[6.3,6.1,5.8,5.3]},0.5,1.85,6.2,3.5,'Repo scenarios vs RBI CPI projection (%)',fmt='0.00',cols=[RUST,GOLD,PURP],ymin=4,ymax=7)
 flow(s,6.9,1.95,5.93,0.8,['3-5 Feb MPC','Apr MPC','Jun MPC'],[BLUE,TEAL,PURP],12)
-bul(s,6.9,2.9,5.93,2.45,'Drivers',['Real policy rate: repo 6.00 less CPI 6.2 is about zero, so room remains','CPI projected above 5.5% till Q1 FY28','Oil and rupee: RBI keeps conditions orderly and curbs excessive volatility','Credit growth at 20% vs deposits at 17%','Upside risks to inflation: wholesale prices, breadth (next slide)'],NAVY,11.5,'#')
+bul(s,6.9,2.9,5.93,2.45,'Drivers',['Real policy rate: repo 6.00 less CPI 6.2 is about zero, so room remains','CPI projected above 5.5% till Q1 FY28','Oil and rupee: RBI keeps conditions orderly and curbs excessive volatility','Credit growth at 20% vs deposits at 17%','Upside risks to inflation: wholesale prices and breadth of price rises'],NAVY,11.5,'#')
 kpi(s,0.5,5.5,4.0,0.8,'+25 to 50bp','Expected further hikes, next 6 months',RUST,'!'); kpi(s,4.6,5.5,4.0,0.8,'No cuts before late 2027','Governor: cuts are off the table',BLUE,'x'); kpi(s,8.7,5.5,4.13,0.8,'GDP 7.5% FY27','RBI projection',GREEN,'+')
 # ---------- 17 inflation risks
 s=slide(2,'India\'s inflation risks are building: wholesale prices are 5.8 points above retail and price rises are broadening','Left: wholesale (WPI) inflation. Middle: share of CPI items rising faster than 6% a year. Right: what it means for the RBI.','OEA WPI (2022-23=100), MoSPI CPI (2024=100 item indices and weights), PricePulse India. Chart values read from PricePulse India charts, approximate.','Policy tightening has coincided with a strong AI-led equity cycle: see how global equities behaved.')
@@ -317,16 +314,16 @@ bul(s,9.3,1.85,3.53,3.5,'Risks to the RBI Path',['Cost pass-through: WPI at 11.9
 kpi(s,0.5,5.5,3.0,0.8,'11.9%','WPI inflation, Nov',RUST,'%'); kpi(s,3.6,5.5,3.0,0.8,'+5.8pp','WPI minus CPI gap',NAVY,'+'); kpi(s,6.7,5.5,3.0,0.8,'32.4%','CPI items above 6%, Nov',BLUE,'#'); kpi(s,9.8,5.5,3.03,0.8,'6.2%','CPI, Nov (RBI band 4% +/- 2)',TEAL,'₹')
 # ---------- 17 indices
 s=slide(3,'Two years of AI-led gains: semiconductors doubled and US indices rose 22-30%, while India and China lagged','Month-end index levels rebased to 100 at 31 Dec 2024.','Bloomberg; last point 17 Dec 2026.','The leaders behind the semiconductor line are the AI winners: next, their numbers.',tr='push')
-chart(s,T.LINE,mo(ix.index),{'S&P 500':ix.iloc[:,0].round(1),'Nasdaq 100':ix.iloc[:,1].round(1),'SOX (semiconductors)':ix.iloc[:,2].round(1),'Stoxx 600':ix.iloc[:,3].round(1),'CSI 300':ix.iloc[:,4].round(1),'Nifty 50':ix.iloc[:,5].round(1)},0.5,1.85,8.6,4.45,'Equity indices, 31 Dec 2024 = 100',fmt='0')
-for i,(v,l,c_,sy) in enumerate([('+104%','SOX',RUST,'^'),('+30%','Nasdaq 100',BLUE,'^'),('+25%','Stoxx 600',TEAL,'^'),('+22%','S&P 500',NAVY,'^'),('+8.5%','Nifty 50',GOLD,'>'),('+1.5%','CSI 300',GREY,'>')]):
+chart(s,T.LINE,mo(ix.index),{'S&P 500':ix.iloc[:,0].round(1),'Nasdaq 100':ix.iloc[:,1].round(1),'SOX (semiconductors)':ix.iloc[:,2].round(1),'Stoxx 600':ix.iloc[:,3].round(1),'CSI 300':ix.iloc[:,4].round(1),'Nifty 50':ix.iloc[:,5].round(1)},0.5,1.85,8.6,4.45,'Equity indices, 31 Dec 2024 = 100',fmt='0',cols=[NAVY,BLUE,RUST,TEAL,AMB,VIOL])
+for i,(v,l,c_,sy) in enumerate([('+104%','SOX',RUST,'^'),('+30%','Nasdaq 100',BLUE,'^'),('+25%','Stoxx 600',TEAL,'^'),('+22%','S&P 500',NAVY,'^'),('+8.5%','Nifty 50',VIOL,'>'),('+1.5%','CSI 300',AMB,'>')]):
     kpi(s,9.3,1.88+i*0.74,3.53,0.68,v,l+' since Dec 2024',c_,sy)
 # ---------- 18 AI winners
 s=slide(3,'The AI trade: memory and power stocks rose 5 to 10 times, absorbing global equity flows','Left: rebased stock prices (31 Dec 2024 = 100, month-end). Right: the chain from AI demand to global flows.','Bloomberg; SanDisk (listed Feb 2025) from first available price.','A move this large pulled money away from every other market, India included. But it has since cracked.')
-chart(s,T.LINE,mo(ai.index),{'GE Vernova':ai.iloc[:,0],'Micron':ai.iloc[:,1],'SK Hynix':ai.iloc[:,2],'Vistra':ai.iloc[:,3],'Constellation':ai.iloc[:,4],'Lumen':ai.iloc[:,5]},0.5,1.85,7.6,4.45,'AI winners, share price 31 Dec 2024 = 100',fmt='0')
-for i,(t,cc) in enumerate([('AI chip demand',BLUE),('Memory prices and earnings jump',TEAL),('Power demand lifts utilities',PURP),('Passive and active flows follow',RUST)]):
+chart(s,T.LINE,mo(ai.index),{'GE Vernova':ai.iloc[:,0],'Micron':ai.iloc[:,1],'SK Hynix':ai.iloc[:,2],'Vistra':ai.iloc[:,3],'Constellation':ai.iloc[:,4],'Lumen':ai.iloc[:,5]},0.5,1.85,7.6,4.45,'AI winners, share price 31 Dec 2024 = 100',fmt='0',cols=[TEAL,RUST,GOLD,DT,LT,BLUE])
+for i,(t,cc) in enumerate([('AI chip demand',NAVY),('Memory prices and earnings jump',RUST),('Power demand lifts utilities',TEAL),('Passive and active flows follow',BLUE)]):
     o=box(s,8.35,1.95+i*0.7,4.48,0.55,cc); label(o,t,12)
     if i<3: ar=box(s,10.4,2.5+i*0.7,0.3,0.15,GREY,shape=M.DOWN_ARROW)
-kpi(s,8.35,4.8,2.15,0.75,'+922%','Micron',RUST,'^'); kpi(s,10.68,4.8,2.15,0.75,'+604%','SK Hynix',BLUE,'^'); kpi(s,8.35,5.6,2.15,0.7,'+2,046%','SanDisk (from Feb 25)',GOLD,'^'); kpi(s,10.68,5.6,2.15,0.7,'+145%','GE Vernova',TEAL,'^')
+kpi(s,8.35,4.8,2.15,0.75,'+922%','Micron',RUST,'^'); kpi(s,10.68,4.8,2.15,0.75,'+604%','SK Hynix',GOLD,'^'); kpi(s,8.35,5.6,2.15,0.7,'+2,046%','SanDisk (from Feb 25)',DR,'^'); kpi(s,10.68,5.6,2.15,0.7,'+145%','GE Vernova',TEAL,'^')
 # ---------- 19 cracks
 s=slide(3,'Since June the AI leaders have fallen 30-60% from their peaks, the first sign the trade is not one-way','Distance from the all-time high, as of 17 Dec 2026, with the date each peaked.','Bloomberg, 17 Dec 2026 vs highest close.','Money has started to look elsewhere. India, which lost most to AI, is where it is going.')
 nm=['SanDisk','SK Hynix','CSI 300','SOX','Micron','GE Vernova','Nasdaq 100','S&P 500','Nifty 50']; dd=[-66.9,-58.6,-21.1,-30.4,-29.1,-31.5,-12.2,-8.0,-2.5]
@@ -386,7 +383,7 @@ kpi(s,8.2,2.85,2.3,0.95,'$143.6bn','inflows to 18 Sep',BLUE,'$'); kpi(s,10.55,2.
 bul(s,8.2,4.95,4.63,1.4,'How RBI drained it',['OMO sales, FX swaps, VRRR, CRR tweaks'],NAVY,11,'#')
 # ---------- 27 forward premia backstory
 fw=fx.resample('W').last().dropna(subset=['prem_6m'])
-s=slide(6,'Forward premia are the backstory: draining the swap-led surplus tightened rupee funding and made dollar-rupee swaps costly','Left: USD/INR forward premia. Right: the chain from the liquidity swing to funding costs.','Bloomberg (forward premia, user-supplied); RBI money market operations.','Tighter liquidity and costly funding feed straight into credit and deposit growth: next.')
+s=slide(6,'Forward premia are the backstory: draining the swap-led surplus tightened rupee funding','Left: USD/INR forward premia. Right: the chain from the liquidity swing to funding costs.','Bloomberg (forward premia, user-supplied); RBI money market operations.','Tighter liquidity and costly funding feed straight into credit and deposit growth: next.')
 chart(s,T.LINE,[d.strftime('%b-%y') for d in fw.index],{'6M premium (%)':fw.prem_6m.round(2),'1Y premium (%)':fw.prem_1y.round(2)},0.5,1.85,7.4,3.55,'USD/INR forward premia (% annualised)',fmt='0.0',cols=[RUST,BLUE])
 bul(s,8.1,1.85,4.73,3.55,'What the Premia Say',['Premia rise when rupee liquidity tightens and swap demand outruns supply','Swap inflows built a Rs 11.2 lakh cr surplus; OMO sales, FX swaps and VRRR then drained it to a deficit','6M premium peaked at 5.85% on 26 Nov and is 4.74% now; 1Y is 4.19%','High premia raise the cost of rupee funds for banks and corporates'],RUST,11,'%')
 flow(s,0.5,5.5,12.33,0.75,['Swap inflows: surplus','RBI drains liquidity','Rupee funding tightens','Forward premia rise','Loans cost more to fund'],[BLUE,TEAL,RUST,NAVY,GOLD],10.5)
@@ -462,7 +459,7 @@ for idx,sl in enumerate(P.slides):
             for n in nm:
                 x1,y1,d1=g['pos'](n,step); x2,y2,d2=g['pos'](n,step+1); sid=g['bub'][n].shape_id
                 items.append(lambda nd,sid=sid,dx=(x2-x1)/13.333,dy=(y2-y1)/7.5,sc=d2/d1:eff_move(sid,dx,dy,sc,DUR,nd))
-            ysid=g['yl'][step+1].shape_id; osid=g['yl'][step].shape_id; items.append(lambda nd,ysid=ysid:eff_fade(ysid,800,nd)); items.append(lambda nd,osid=osid:eff_fadeout(osid,800,nd)); bld+=f'<p:bldP spid="{ysid}" grpId="0" animBg="1"/><p:bldP spid="{osid}" grpId="0" animBg="1"/>'
+            ysid=g['yl'][step+1].shape_id; items.append(lambda nd,ysid=ysid:eff_fade(ysid,800,nd)); bld+=f'<p:bldP spid="{ysid}" grpId="0" animBg="1"/>'
             groups.append((t0,items))
     add_timing(sl,groups,bld)
 P.save('/home/claude/out/US_EZ_China_India_Economy_Markets_Dec2026_v2.pptx'); print(NUM[0])

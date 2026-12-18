@@ -109,9 +109,9 @@ Q8=['Q3 FY25','Q4 FY25','Q1 FY26','Q2 FY26','Q3 FY26','Q4 FY26','Q1 FY27','Q2 FY
 bar('11_US_GDP',Q8,{'US real GDP % q/q annualised':[2.4,0.1,3.8,4.4,0.5,2.5,2.2,4.3]},'BEA. Indian FY quarters (Q1 = Apr-Jun). Q3 FY25 (Oct-Dec 24) 2.4 (2.6% y/y), Q4 FY25 0.1 (2.3% y/y) per user.','US real GDP growth')
 bar('12_EZ_GDP',Q8,{'Euro area real GDP % q/q':[0.3,0.5,0.0,0.3,0.2,0.0,0.6,0.4]},'Eurostat. Indian FY quarters. Q3 FY25 to Q1 FY26 per user (y/y 1.6, 1.6, 1.4); Q2 FY26 onward Eurostat 7 Dec 2026 vintage.','Euro area real GDP growth')
 bar('13_China_GDP',Q8,{'China real GDP % y/y':[5.4,5.4,5.2,4.8,4.5,5.0,4.3,4.5]},'NBS. Indian FY quarters (Q1 = Apr-Jun).','China real GDP growth')
-bar('14_India_GDP',Q8,{'India real GDP % y/y':[7.4,None,None,8.4,8.0,7.8,7.8,7.9]},'MoSPI new 2022-23 base series, Indian fiscal quarters; Q4 FY25 and Q1 FY26 not collected.','India real GDP growth')
+bar('14_India_GDP',Q8,{'India real GDP % y/y':[7.4,6.6,6.9,8.1,7.7,8.6,7.8,7.9]},'MoSPI new 2022-23 base series, Indian fiscal quarters. Quarterly values per user 18 Dec.','India real GDP growth')
 bar('15_Common_qtr',['US','Euro area','China','India'],{'Q2 FY27 % y/y':[2.1,1.3,4.5,7.9]},'US per Eurostat comparison; EZ Eurostat; China NBS; India MoSPI (Q2 FY27, Jul-Sep 2026).','Latest common quarter')
-bar('16_Inflation',['US','Euro area','China','India'],{'Nov 2025':[2.7,2.2,0.7,0.7],'Nov 2026':[3.7,3.7,0.6,6.2]},'Official CPI/HICP releases; Nov-25 from official releases.','Headline inflation')
+bar('16_Inflation',['US','Euro area','China','India'],{'Nov 2025':[2.7,2.2,0.7,0.5],'Nov 2026':[3.7,3.7,0.6,6.2]},'Official CPI/HICP releases; Nov-25 from official releases.','Headline inflation')
 bar('17_EZ_details',['Energy','Services','Food, alc, tobacco','Non-energy goods'],{'HICP % y/y Nov 2026':[18.1,3.1,1.7,1.1]},'Eurostat flash. France-Germany 10Y spread (bp): Jan 56, 23 Oct 176, 6 Nov 154, early Dec 125.','Euro area HICP components')
 bar('18_China_prices',['PPI Oct','PPI Nov','CPI Oct','CPI Nov','Core CPI Nov'],{'% y/y':[5.7,5.3,0.7,0.6,0.8]},'NBS.','China prices')
 PE={2024:[22.97,22.66,22.87,22.82,21.52,22.32,23.25,22.95,23.61,23.38,22.23,22.40],2025:[21.36,20.48,20.05,21.30,22.14,22.44,22.58,21.71,21.90,22.64,22.52,22.64],2026:[22.37,22.35,20.55,20.99,20.59,20.56,20.73,20.56,19.78,19.27,20.62,21.09]}
