@@ -1,0 +1,17 @@
+{
+ "finished_at": "2026-12-19T10:49:18+00:00",
+ "ok": true,
+ "records": {
+  "bulletin_seen": 83,
+  "forward_book": 9,
+  "fx_swap": 8,
+  "gsec_calendar": 3,
+  "gsec_outstanding": 2,
+  "mmo": 583,
+  "seen": 600,
+  "tbill_calendar": 6,
+  "wss_rbi_balance": 32,
+  "wss_reserve_money": 15,
+  "wss_seen": 480
+ }
+}
